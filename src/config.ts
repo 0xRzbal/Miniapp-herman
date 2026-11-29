@@ -53,7 +53,7 @@ export const embedServices: EmbedService[] = [
   { id: 'shot',     name: 'Shot',      icon: 'camera',   url: 'https://shot.rzbal.xyz',     entryPath: '/d/',       desc: 'Capture' },
   { id: 'cardops',  name: 'CardOps',   icon: 'card',     url: 'https://cardops.rzbal.xyz',  entryPath: '/',         desc: 'Ops terminal' },
   { id: 'nwc',      name: 'NWC',       icon: 'terminal', url: 'https://nwc.rzbal.xyz',      entryPath: '/dashboard', desc: 'Command & control' },
-  { id: 'worksta',  name: 'Worksta',   icon: 'code',     url: 'https://tools.rzbal.xyz',    entryPath: '/ws/',      desc: 'Workstation WS' },
+  { id: 'worksta',  name: 'Worksta',   icon: 'code',     url: 'https://ws.rzbal.xyz',       entryPath: '/',         desc: 'Workstation WS' },
   { id: 'mail',     name: 'JoeMail',   icon: 'mail',     url: 'https://mail.rzbal.xyz',     entryPath: '/',         desc: 'Inbox' },
   { id: 'router',   name: '9Router',   icon: 'router',   url: 'https://9router.rzbal.xyz',  entryPath: '/dashboard', desc: 'AI gateway' },
 ];

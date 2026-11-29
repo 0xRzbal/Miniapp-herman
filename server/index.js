@@ -574,7 +574,7 @@ const SERVICE_HOSTS = {
   shot: 'https://shot.rzbal.xyz',
   cardops: 'https://cardops.rzbal.xyz',
   nwc: 'https://nwc.rzbal.xyz',
-  worksta: 'https://tools.rzbal.xyz',
+  worksta: 'https://ws.rzbal.xyz',
   mail: 'https://mail.rzbal.xyz',
   router: 'https://9router.rzbal.xyz',
 };
