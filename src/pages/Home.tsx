@@ -208,8 +208,6 @@ export default function Home() {
         <div className="tile-title">Access Control<span>v{APP_VERSION}</span></div>
         {([
           { key: 'hub' as const, label: 'Full Access', desc: 'Block external browser access', url: 'miniapp-herman-bot.rzbal.xyz', href: 'https://miniapp-herman-bot.rzbal.xyz' },
-          { key: 'mail' as const, label: 'Mail', desc: 'Block JoeMail external access', url: 'mail.rzbal.xyz', href: 'https://mail.rzbal.xyz' },
-          { key: 'router' as const, label: '9Router', desc: 'Block 9Router external access', url: '9router.rzbal.xyz', href: 'https://9router.rzbal.xyz' },
         ]).map(svc => (
           <div key={svc.key} className="ac-row">
             <div className="ac-text">
@@ -225,7 +223,6 @@ export default function Home() {
             />
           </div>
         ))}
-        <div className="ac-sub">Layanan lain</div>
         {embedServices.map(svc => {
           const open = () => { window.dispatchEvent(new CustomEvent('navigate', { detail: `embed-${svc.id}` })); };
           return (

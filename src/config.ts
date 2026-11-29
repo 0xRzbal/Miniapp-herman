@@ -54,25 +54,17 @@ export const embedServices: EmbedService[] = [
   { id: 'cardops',  name: 'CardOps',   icon: 'card',     url: 'https://cardops.rzbal.xyz',  entryPath: '/',         desc: 'Ops terminal' },
   { id: 'nwc',      name: 'NWC',       icon: 'terminal', url: 'https://nwc.rzbal.xyz',      entryPath: '/dashboard', desc: 'Command & control' },
   { id: 'worksta',  name: 'Worksta',   icon: 'code',     url: 'https://tools.rzbal.xyz',    entryPath: '/ws/',      desc: 'Workstation WS' },
+  { id: 'mail',     name: 'JoeMail',   icon: 'mail',     url: 'https://mail.rzbal.xyz',     entryPath: '/',         desc: 'Inbox' },
+  { id: 'router',   name: '9Router',   icon: 'router',   url: 'https://9router.rzbal.xyz',  entryPath: '/dashboard', desc: 'AI gateway' },
 ];
 
 
 // Static tabs — icon stores the KEY name, not the path
 const staticTabs: Tab[] = [
   { id: 'home', label: 'Home', icon: 'home', type: 'page' },
-  { id: 'mail', label: 'Mail', icon: 'mail', type: 'page' },
   { id: 'tools', label: 'Tools', icon: 'tools', type: 'page' },
   { id: 'notes', label: 'Notes', icon: 'doc', type: 'page' },
   { id: 'apps', label: 'Apps', icon: 'utility', type: 'page' },
 ];
 
-// Project tabs
-declare const __PROJECTS__: ProjectConfig[];
-export const projects: ProjectConfig[] = typeof __PROJECTS__ !== 'undefined' ? __PROJECTS__ : [];
-
-const projectTabs: Tab[] = projects
-  .filter(p => p.enabled)
-  .map(p => ({ id: p.id, label: p.name, icon: 'router', type: 'project' as const, project: p }));
-
-
-export const tabs: Tab[] = [...staticTabs, ...projectTabs];
+export const tabs: Tab[] = staticTabs;

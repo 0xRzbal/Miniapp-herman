@@ -1,6 +1,6 @@
 import { useState, useEffect, lazy, Suspense, useCallback, useRef } from 'react';
-import { tabs, projects, embedServices } from './config';
-import type { ProjectConfig, EmbedService } from './config';
+import { tabs, embedServices } from './config';
+import type { EmbedService } from './config';
 import Icon from './components/Icon';
 import { haptic } from './lib/telegram';
 import { applyTheme } from './lib/theme';
@@ -10,10 +10,8 @@ import AuthModal from './components/AuthModal';
 import ErrorBoundary from './components/ErrorBoundary';
 
 const Home = lazy(() => import('./pages/Home'));
-const MailPage = lazy(() => import('./pages/MailPage'));
 const Tools = lazy(() => import('./pages/Tools'));
 const Notes = lazy(() => import('./pages/Notes'));
-const ProtectedPage = lazy(() => import('./pages/ProtectedPage'));
 const EmbedPage = lazy(() => import('./pages/EmbedPage'));
 
 function makeEmbedPage(service: EmbedService): React.FC {
@@ -37,20 +35,13 @@ function AppsPage(): React.ReactElement {
   );
 }
 
-function makeProjectPage(project: ProjectConfig): React.FC {
-  return function ProjectPageWrapper() { return <ProtectedPage project={project} />; };
-}
-
 const staticPages: Record<string, React.LazyExoticComponent<React.FC>> = {
-  home: Home, mail: MailPage, tools: Tools, notes: Notes,
+  home: Home, tools: Tools, notes: Notes,
   apps: lazy(() => Promise.resolve({ default: AppsPage })),
 };
 
 function buildPageMap(): Record<string, React.LazyExoticComponent<React.FC>> {
   const map: Record<string, React.LazyExoticComponent<React.FC>> = { ...staticPages };
-  for (const project of projects) {
-    if (project.enabled) map[project.id] = lazy(() => Promise.resolve({ default: makeProjectPage(project) }));
-  }
   for (const svc of embedServices) {
     map[`embed-${svc.id}`] = lazy(() => Promise.resolve({ default: makeEmbedPage(svc) }));
   }

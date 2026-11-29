@@ -575,6 +575,8 @@ const SERVICE_HOSTS = {
   cardops: 'https://cardops.rzbal.xyz',
   nwc: 'https://nwc.rzbal.xyz',
   worksta: 'https://tools.rzbal.xyz',
+  mail: 'https://mail.rzbal.xyz',
+  router: 'https://9router.rzbal.xyz',
 };
 app.get('/internal/router-auth', (req, res) => {
   const token = req.query.t || '';
