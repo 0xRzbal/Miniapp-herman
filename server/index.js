@@ -87,7 +87,7 @@ function loadSettings() {
       return JSON.parse(readFileSync(SETTINGS_FILE, 'utf-8'));
     }
   } catch {}
-  return { miniapp_only: { hub: false, mail: false, router: false, shot: false, cardops: false, nwc: false, worksta: false } };
+  return { miniapp_only: { hub: false, mail: false, router: false, shot: false, nwc: false, worksta: false } };
 }
 
 function saveSettings(settings) {
@@ -585,7 +585,6 @@ const COOKIE_NAME = '_rauth';
 // Per-service hosts for the generic embed auth handoff (service -> public origin).
 const SERVICE_HOSTS = {
   shot: 'https://shot.rzbal.xyz',
-  cardops: 'https://cardops.rzbal.xyz',
   nwc: 'https://nwc.rzbal.xyz',
   worksta: 'https://ws.rzbal.xyz',
   mail: 'https://mail.rzbal.xyz',

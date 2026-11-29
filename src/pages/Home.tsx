@@ -3,7 +3,7 @@ import { APP_NAME, APP_VERSION, embedServices } from '../config';
 import { SkeletonStats } from '../components/Skeleton';
 import { apiFetch } from '../lib/api';
 
-interface MiniappOnly { hub: boolean; mail: boolean; router: boolean; shot: boolean; cardops: boolean; nwc: boolean; worksta: boolean; }
+interface MiniappOnly { hub: boolean; mail: boolean; router: boolean; shot: boolean; nwc: boolean; worksta: boolean; }
 
 interface SystemStats {
   cpu: { cores: number; usage: string; model: string };
@@ -43,7 +43,7 @@ export default function Home() {
   const [stats, setStats] = useState<SystemStats | null>(null);
   const [ready, setReady] = useState(false);
   const [now, setNow] = useState(new Date());
-  const [access, setAccess] = useState<MiniappOnly>({ hub: false, mail: false, router: false, shot: false, cardops: false, nwc: false, worksta: false });
+  const [access, setAccess] = useState<MiniappOnly>({ hub: false, mail: false, router: false, shot: false, nwc: false, worksta: false });
   const [accessLoading, setAccessLoading] = useState(true);
   const [syncedAt, setSyncedAt] = useState<Date | null>(null);
 
@@ -69,8 +69,8 @@ export default function Home() {
     apiFetch<{ miniapp_only: MiniappOnly | boolean }>('/api/settings')
       .then(s => {
         const mo = s.miniapp_only;
-        if (typeof mo === 'object' && mo !== null) setAccess({ hub: !!mo.hub, mail: !!mo.mail, router: !!mo.router, shot: !!mo.shot, cardops: !!mo.cardops, nwc: !!mo.nwc, worksta: !!mo.worksta });
-        else { const v = !!mo; setAccess({ hub: v, mail: v, router: v, shot: v, cardops: v, nwc: v, worksta: v }); }
+        if (typeof mo === 'object' && mo !== null) setAccess({ hub: !!mo.hub, mail: !!mo.mail, router: !!mo.router, shot: !!mo.shot, nwc: !!mo.nwc, worksta: !!mo.worksta });
+        else { const v = !!mo; setAccess({ hub: v, mail: v, router: v, shot: v, nwc: v, worksta: v }); }
       })
       .catch(() => {})
       .finally(() => setAccessLoading(false));
