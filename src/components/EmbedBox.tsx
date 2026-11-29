@@ -30,6 +30,7 @@ export function useEmbedHeight() {
     window.addEventListener('resize', calc);
     const tg = (window as any).Telegram?.WebApp;
     try { tg?.onEvent?.('viewportChanged', calc); } catch {}
+    try { tg?.expand?.(); } catch {}
     return () => {
       ro?.disconnect();
       window.removeEventListener('resize', calc);

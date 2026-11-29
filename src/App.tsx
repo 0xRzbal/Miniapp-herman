@@ -1,6 +1,6 @@
 import { useState, useEffect, lazy, Suspense, useCallback, useRef } from 'react';
-import { tabs, projects } from './config';
-import type { ProjectConfig } from './config';
+import { tabs, projects, embedServices } from './config';
+import type { ProjectConfig, EmbedService } from './config';
 import Icon from './components/Icon';
 import { haptic } from './lib/telegram';
 import { applyTheme } from './lib/theme';
@@ -14,6 +14,30 @@ const MailPage = lazy(() => import('./pages/MailPage'));
 const Tools = lazy(() => import('./pages/Tools'));
 const Notes = lazy(() => import('./pages/Notes'));
 const ProtectedPage = lazy(() => import('./pages/ProtectedPage'));
+const EmbedPage = lazy(() => import('./pages/EmbedPage'));
+
+function makeEmbedPage(service: EmbedService): React.FC {
+  return function EmbedPageWrapper() {
+    return <EmbedPage service={service} onBack={() => { window.dispatchEvent(new CustomEvent('navigate', { detail: 'apps' })); }} />;
+  };
+}
+
+function AppsPage(): React.ReactElement {
+  return (
+    <div style={{ animation: 'fade-in 0.3s ease' }}>
+      <div className="apps-grid">
+        {embedServices.map(svc => (
+          <button key={svc.id} className="app-tile" onClick={() => { window.dispatchEvent(new CustomEvent('navigate', { detail: `embed-${svc.id}` })); }}>
+            <span className="app-tile-icon"><Icon name={svc.icon as IconName} size={22} color="var(--accent)" /></span>
+            <span className="app-tile-name">{svc.name}</span>
+            <span className="app-tile-desc">{svc.desc}</span>
+            <span className="app-tile-host">{svc.url.replace('https://','')}{svc.entryPath}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 function makeProjectPage(project: ProjectConfig): React.FC {
   return function ProjectPageWrapper() { return <ProtectedPage project={project} />; };
@@ -21,18 +45,22 @@ function makeProjectPage(project: ProjectConfig): React.FC {
 
 const staticPages: Record<string, React.LazyExoticComponent<React.FC>> = {
   home: Home, mail: MailPage, tools: Tools, notes: Notes,
+  apps: lazy(() => Promise.resolve({ default: AppsPage })),
 };
 
 function buildPageMap(): Record<string, React.LazyExoticComponent<React.FC>> {
-  const map = { ...staticPages };
+  const map: Record<string, React.LazyExoticComponent<React.FC>> = { ...staticPages };
   for (const project of projects) {
     if (project.enabled) map[project.id] = lazy(() => Promise.resolve({ default: makeProjectPage(project) }));
+  }
+  for (const svc of embedServices) {
+    map[`embed-${svc.id}`] = lazy(() => Promise.resolve({ default: makeEmbedPage(svc) }));
   }
   return map;
 }
 
 const pageMap = buildPageMap();
-const VALID_TABS = new Set(tabs.map(t => t.id));
+const VALID_TABS = new Set([...tabs.map(t => t.id), 'apps', ...embedServices.map(s => `embed-${s.id}`)]);
 
 function getInitialTab(): string {
   const hash = window.location.hash.slice(1).toLowerCase();

@@ -32,7 +32,30 @@ export const ICONS: Record<string, string> = {
   social: 'M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z',
   utility: 'M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z',
   doc: 'M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z',
+  camera: 'M9 2 7.17 4H4C2.9 4 2 4.9 2 6v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8.8c-2.09 0-3.8 1.71-3.8 3.8s1.71 3.8 3.8 3.8 3.8-1.71 3.8-3.8-1.71-3.8-3.8-3.8z',
+  card: 'M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z',
+  terminal: 'M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zM9.5 16.5h5v-2h-5v2zm0-4h7v-2h-7v2zm-3 4 4-4-4-4v8z',
+  code: 'M9.4 16.6 4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0 4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z',
 };
+
+/** External services launched from the Home Access Control card.
+ *  Rendered as full-page iframes (same-site, so their own login cookies work). */
+export interface EmbedService {
+  id: string;
+  name: string;
+  icon: string;
+  url: string;
+  entryPath: string;
+  desc: string;
+}
+
+export const embedServices: EmbedService[] = [
+  { id: 'shot',     name: 'Shot',      icon: 'camera',   url: 'https://shot.rzbal.xyz',     entryPath: '/d/',       desc: 'Capture' },
+  { id: 'cardops',  name: 'CardOps',   icon: 'card',     url: 'https://cardops.rzbal.xyz',  entryPath: '/',         desc: 'Ops terminal' },
+  { id: 'nwc',      name: 'NWC',       icon: 'terminal', url: 'https://nwc.rzbal.xyz',      entryPath: '/dashboard', desc: 'Command & control' },
+  { id: 'worksta',  name: 'Worksta',   icon: 'code',     url: 'https://tools.rzbal.xyz',    entryPath: '/ws/',      desc: 'Workstation WS' },
+];
+
 
 // Static tabs — icon stores the KEY name, not the path
 const staticTabs: Tab[] = [
@@ -40,6 +63,7 @@ const staticTabs: Tab[] = [
   { id: 'mail', label: 'Mail', icon: 'mail', type: 'page' },
   { id: 'tools', label: 'Tools', icon: 'tools', type: 'page' },
   { id: 'notes', label: 'Notes', icon: 'doc', type: 'page' },
+  { id: 'apps', label: 'Apps', icon: 'utility', type: 'page' },
 ];
 
 // Project tabs

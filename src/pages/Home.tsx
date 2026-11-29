@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { APP_NAME, APP_VERSION } from '../config';
+import { APP_NAME, APP_VERSION, embedServices } from '../config';
 import { SkeletonStats } from '../components/Skeleton';
 import { apiFetch } from '../lib/api';
 
@@ -223,6 +223,27 @@ export default function Home() {
               onClick={() => toggleAccess(svc.key)}
               disabled={accessLoading}
             />
+          </div>
+        ))}
+        <div className="ac-sub">Layanan lain</div>
+        {embedServices.map(svc => (
+          <div
+            key={svc.id}
+            className="ac-row ac-row-link"
+            role="button"
+            tabIndex={0}
+            aria-label={`Buka ${svc.name}`}
+            onClick={() => { window.dispatchEvent(new CustomEvent('navigate', { detail: `embed-${svc.id}` })); }}
+            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); window.dispatchEvent(new CustomEvent('navigate', { detail: `embed-${svc.id}` })); } }}
+          >
+            <div className="ac-text">
+              <div className="ac-label">{svc.name}</div>
+              <div className="ac-desc">{svc.desc}</div>
+              <span className="ac-link">{svc.url.replace('https://','')}{svc.entryPath}</span>
+            </div>
+            <span className="ac-open" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17L17 7M9 7h8v8" /></svg>
+            </span>
           </div>
         ))}
       </div>
