@@ -544,15 +544,28 @@ const ALLOWED_REFERER = 'miniapp-herman-bot.rzbal.xyz';
 const AUTH_BYPASS_TOKEN = process.env.AUTH_BYPASS_TOKEN || 'miniapp-internal-2026';
 import { createHmac, randomBytes } from 'crypto';
 
-let sessionToken = randomBytes(32).toString('hex');
-let sessionTokenTs = Date.now();
-function getSessionToken() {
-  if (Date.now() - sessionTokenTs > 3600000) {
-    sessionToken = randomBytes(32).toString('hex');
-    sessionTokenTs = Date.now();
-  }
-  return sessionToken;
+// The embed cookie must outlive hub restarts and deploys, otherwise every
+// restart silently invalidates the cookie and locked services start 403-ing
+// mid-session (login forms then "break"). So the token is persisted, and it
+// only rotates when explicitly cleared.
+const TOKEN_FILE = path.join(__dirname, '..', 'data', 'session-token.txt');
+function loadSessionToken() {
+  try {
+    if (existsSync(TOKEN_FILE)) {
+      const t = readFileSync(TOKEN_FILE, 'utf-8').trim();
+      if (/^[a-f0-9]{64}$/.test(t)) return t;
+    }
+  } catch {}
+  const fresh = randomBytes(32).toString('hex');
+  try {
+    const dir = path.dirname(TOKEN_FILE);
+    if (!existsSync(dir)) mkdirSync(dir, { recursive: true });
+    writeFileSync(TOKEN_FILE, fresh, { mode: 0o600 });
+  } catch {}
+  return fresh;
 }
+let sessionToken = loadSessionToken();
+function getSessionToken() { return sessionToken; }
 
 app.get('/api/auth-token', (req, res) => {
   const service = req.query.service;
@@ -584,7 +597,7 @@ app.get('/internal/router-auth', (req, res) => {
   const mo = appSettings.miniapp_only;
   const routerLocked = typeof mo === 'object' ? !!mo.router : !!mo;
   if (!routerLocked || token === sessionToken) {
-    const cookie = `${COOKIE_NAME}=${sessionToken}; Domain=.rzbal.xyz; Path=/; SameSite=None; Secure; Max-Age=3600`;
+    const cookie = `${COOKIE_NAME}=${sessionToken}; Domain=.rzbal.xyz; Path=/; SameSite=None; Secure; Max-Age=2592000`;
     res.setHeader('Set-Cookie', cookie);
     return res.redirect(302, `https://9router.rzbal.xyz${target}`);
   }
@@ -603,7 +616,7 @@ app.get('/internal/embed-auth', (req, res) => {
   const mo = appSettings.miniapp_only;
   const locked = typeof mo === 'object' ? !!mo[service] : !!mo;
   if (!locked || token === sessionToken || referer.includes(ALLOWED_REFERER)) {
-    const cookie = `${COOKIE_NAME}=${sessionToken}; Domain=.rzbal.xyz; Path=/; SameSite=None; Secure; Max-Age=3600`;
+    const cookie = `${COOKIE_NAME}=${sessionToken}; Domain=.rzbal.xyz; Path=/; SameSite=None; Secure; Max-Age=2592000`;
     res.setHeader('Set-Cookie', cookie);
     return res.redirect(302, `${SERVICE_HOSTS[service]}${target}`);
   }
