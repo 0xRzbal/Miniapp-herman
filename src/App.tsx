@@ -17,9 +17,7 @@ const ProtectedPage = lazy(() => import('./pages/ProtectedPage'));
 const EmbedPage = lazy(() => import('./pages/EmbedPage'));
 
 function makeEmbedPage(service: EmbedService): React.FC {
-  return function EmbedPageWrapper() {
-    return <EmbedPage service={service} onBack={() => { window.dispatchEvent(new CustomEvent('navigate', { detail: 'apps' })); }} />;
-  };
+  return function EmbedPageWrapper() { return <EmbedPage service={service} />; };
 }
 
 function AppsPage(): React.ReactElement {

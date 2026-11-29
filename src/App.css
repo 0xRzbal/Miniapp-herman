@@ -1217,15 +1217,6 @@ mark.hl { background: rgba(229, 106, 74, 0.22); color: inherit; border-radius: 3
 .ac-row-link:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 .ac-row-link .ac-link { text-decoration: none; }
 
-.ac-open {
-  width: 30px; height: 30px; padding: 0; flex-shrink: 0;
-  display: inline-flex; align-items: center; justify-content: center;
-  border-radius: 50%; border: 1px solid var(--color-border);
-  background: var(--color-surface-2); color: var(--color-text-muted);
-  transition: color .15s ease, border-color .15s ease, transform .12s ease;
-}
-.ac-open:hover { color: var(--color-primary); border-color: var(--color-border-strong, var(--color-border)); }
-.ac-open:active { transform: scale(0.92); }
 
 .apps-grid {
   display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px;
@@ -1253,29 +1244,6 @@ mark.hl { background: rgba(229, 106, 74, 0.22); color: inherit; border-radius: 3
 }
 
 .embed-page { position: relative; }
-.embed-bar {
-  position: absolute; top: 0; left: 0; right: 0; z-index: 5;
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 6px 8px 0; pointer-events: none;
-}
-.embed-bar > * { pointer-events: auto; }
-.embed-ext {
-  width: 30px; height: 30px; padding: 0;
-  display: inline-flex; align-items: center; justify-content: center;
-  border-radius: 999px; border: 1px solid var(--color-border);
-  background: rgba(26,26,26,0.88); color: var(--color-text-muted); cursor: pointer;
-  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-}
-.embed-ext:hover { color: var(--color-primary); border-color: var(--color-border-strong, var(--color-border)); }
-.embed-back {
-  display: inline-flex; align-items: center; gap: 4px;
-  padding: 6px 12px 6px 8px; border-radius: 999px;
-  border: 1px solid var(--color-border); background: rgba(26,26,26,0.88);
-  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-  color: var(--color-text-muted); font-size: 12px; cursor: pointer;
-  transition: color .15s ease, border-color .15s ease;
-}
-.embed-back:hover { color: var(--color-text-main); border-color: var(--color-border-strong, var(--color-border)); }
 
 @media (min-width: 900px) {
   .apps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

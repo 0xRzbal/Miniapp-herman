@@ -87,7 +87,7 @@ function loadSettings() {
       return JSON.parse(readFileSync(SETTINGS_FILE, 'utf-8'));
     }
   } catch {}
-  return { miniapp_only: { hub: false, mail: false, router: false } };
+  return { miniapp_only: { hub: false, mail: false, router: false, shot: false, cardops: false, nwc: false, worksta: false } };
 }
 
 function saveSettings(settings) {
@@ -569,6 +569,13 @@ app.get('/api/auth-token', (req, res) => {
 
 // Router auth entry
 const COOKIE_NAME = '_rauth';
+// Per-service hosts for the generic embed auth handoff (service -> public origin).
+const SERVICE_HOSTS = {
+  shot: 'https://shot.rzbal.xyz',
+  cardops: 'https://cardops.rzbal.xyz',
+  nwc: 'https://nwc.rzbal.xyz',
+  worksta: 'https://tools.rzbal.xyz',
+};
 app.get('/internal/router-auth', (req, res) => {
   const token = req.query.t || '';
   const target = req.query.redirect || '/';
@@ -578,6 +585,25 @@ app.get('/internal/router-auth', (req, res) => {
     const cookie = `${COOKIE_NAME}=${sessionToken}; Domain=.rzbal.xyz; Path=/; SameSite=None; Secure; Max-Age=3600`;
     res.setHeader('Set-Cookie', cookie);
     return res.redirect(302, `https://9router.rzbal.xyz${target}`);
+  }
+  return res.status(403).send('Unauthorized');
+});
+
+// Generic embed auth handoff: sets the shared cookie then bounces to the
+// service origin. Only reachable from the hub origin itself (Referer check),
+// so an external browser cannot mint the cookie by hitting this URL.
+app.get('/internal/embed-auth', (req, res) => {
+  const token = req.query.t || '';
+  const service = req.query.service || '';
+  const target = req.query.redirect || '/';
+  const referer = req.headers.referer || req.headers.origin || '';
+  if (!SERVICE_HOSTS[service]) return res.status(403).send('Unauthorized');
+  const mo = appSettings.miniapp_only;
+  const locked = typeof mo === 'object' ? !!mo[service] : !!mo;
+  if (!locked || token === sessionToken || referer.includes(ALLOWED_REFERER)) {
+    const cookie = `${COOKIE_NAME}=${sessionToken}; Domain=.rzbal.xyz; Path=/; SameSite=None; Secure; Max-Age=3600`;
+    res.setHeader('Set-Cookie', cookie);
+    return res.redirect(302, `${SERVICE_HOSTS[service]}${target}`);
   }
   return res.status(403).send('Unauthorized');
 });

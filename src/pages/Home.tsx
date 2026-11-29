@@ -3,7 +3,7 @@ import { APP_NAME, APP_VERSION, embedServices } from '../config';
 import { SkeletonStats } from '../components/Skeleton';
 import { apiFetch } from '../lib/api';
 
-interface MiniappOnly { hub: boolean; mail: boolean; router: boolean; }
+interface MiniappOnly { hub: boolean; mail: boolean; router: boolean; shot: boolean; cardops: boolean; nwc: boolean; worksta: boolean; }
 
 interface SystemStats {
   cpu: { cores: number; usage: string; model: string };
@@ -43,7 +43,7 @@ export default function Home() {
   const [stats, setStats] = useState<SystemStats | null>(null);
   const [ready, setReady] = useState(false);
   const [now, setNow] = useState(new Date());
-  const [access, setAccess] = useState<MiniappOnly>({ hub: false, mail: false, router: false });
+  const [access, setAccess] = useState<MiniappOnly>({ hub: false, mail: false, router: false, shot: false, cardops: false, nwc: false, worksta: false });
   const [accessLoading, setAccessLoading] = useState(true);
   const [syncedAt, setSyncedAt] = useState<Date | null>(null);
 
@@ -69,8 +69,8 @@ export default function Home() {
     apiFetch<{ miniapp_only: MiniappOnly | boolean }>('/api/settings')
       .then(s => {
         const mo = s.miniapp_only;
-        if (typeof mo === 'object' && mo !== null) setAccess({ hub: !!mo.hub, mail: !!mo.mail, router: !!mo.router });
-        else { const v = !!mo; setAccess({ hub: v, mail: v, router: v }); }
+        if (typeof mo === 'object' && mo !== null) setAccess({ hub: !!mo.hub, mail: !!mo.mail, router: !!mo.router, shot: !!mo.shot, cardops: !!mo.cardops, nwc: !!mo.nwc, worksta: !!mo.worksta });
+        else { const v = !!mo; setAccess({ hub: v, mail: v, router: v, shot: v, cardops: v, nwc: v, worksta: v }); }
       })
       .catch(() => {})
       .finally(() => setAccessLoading(false));
@@ -226,26 +226,32 @@ export default function Home() {
           </div>
         ))}
         <div className="ac-sub">Layanan lain</div>
-        {embedServices.map(svc => (
-          <div
-            key={svc.id}
-            className="ac-row ac-row-link"
-            role="button"
-            tabIndex={0}
-            aria-label={`Buka ${svc.name}`}
-            onClick={() => { window.dispatchEvent(new CustomEvent('navigate', { detail: `embed-${svc.id}` })); }}
-            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); window.dispatchEvent(new CustomEvent('navigate', { detail: `embed-${svc.id}` })); } }}
-          >
-            <div className="ac-text">
-              <div className="ac-label">{svc.name}</div>
-              <div className="ac-desc">{svc.desc}</div>
-              <span className="ac-link">{svc.url.replace('https://','')}{svc.entryPath}</span>
+        {embedServices.map(svc => {
+          const open = () => { window.dispatchEvent(new CustomEvent('navigate', { detail: `embed-${svc.id}` })); };
+          return (
+            <div
+              key={svc.id}
+              className="ac-row ac-row-link"
+              role="button"
+              tabIndex={0}
+              aria-label={`Buka ${svc.name}`}
+              onClick={(e) => { if ((e.target as HTMLElement).closest('.toggle')) return; open(); }}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } }}
+            >
+              <div className="ac-text">
+                <div className="ac-label">{svc.name}</div>
+                <div className="ac-desc">{svc.desc}</div>
+                <span className="ac-link">{svc.url.replace('https://','')}{svc.entryPath}</span>
+              </div>
+              <button
+                className={`toggle ${access[svc.id as keyof MiniappOnly] ? 'active' : ''}`}
+                aria-label={`${svc.name} access gate`}
+                onClick={(e) => { e.stopPropagation(); toggleAccess(svc.id as keyof MiniappOnly); }}
+                disabled={accessLoading}
+              />
             </div>
-            <span className="ac-open" aria-hidden="true">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17L17 7M9 7h8v8" /></svg>
-            </span>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );
