@@ -13,9 +13,9 @@ class SakugaButton extends fx.Base {
   static delegates = true;
   static observedAttributes = ['disabled'];
   static css = `
-    .btn { position: relative; padding: var(--sk-btn-pad,14px 30px); border: var(--sk-bw) solid var(--sk-btn-line); border-radius: var(--sk-r); background: var(--sk-card); color: var(--sk-ink); font: italic 800 var(--sk-btn-fs,19px)/1.1 "Avenir Next", "Nunito", -apple-system, "Segoe UI", system-ui, sans-serif; letter-spacing: -.01em; box-shadow: var(--sk-btn-sh); cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: manipulation; will-change: transform; }
-    .btn.alt { border-color: var(--sk-alt-line); box-shadow: var(--sk-alt-sh); }
-    .btn.inv { background: var(--sk-ink); color: var(--sk-card); box-shadow: none; }   /* the impact frame */
+    .btn { position: relative; padding: var(--sk-btn-pad,14px 30px); border: var(--sk-bw) solid var(--sk-btn-line); border-radius: var(--sk-r); background: var(--sk-btn-bg, var(--sk-card)); color: var(--sk-btn-fg, var(--sk-ink)); font: italic 800 var(--sk-btn-fs,19px)/1.1 "Avenir Next", "Nunito", -apple-system, "Segoe UI", system-ui, sans-serif; letter-spacing: -.01em; box-shadow: var(--sk-btn-sh); cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: manipulation; will-change: transform; }
+    .btn.alt { border-color: var(--sk-alt-line); box-shadow: var(--sk-alt-sh); background: var(--sk-btn-bg-alt, var(--sk-card)); color: var(--sk-btn-fg-alt, var(--sk-ink)); }
+    .btn.inv { background: var(--sk-btn-bg-inv, var(--sk-ink)); color: var(--sk-btn-fg-inv, var(--sk-card)); box-shadow: none; }   /* the impact frame */
     .btn:disabled { opacity: .45; cursor: not-allowed; }
     .ok { display: inline-block; width: calc(var(--ok, 0) * 24px); height: 18px; margin-left: calc(var(--ok, 0) * 6px); vertical-align: -2px; overflow: visible; fill: none; stroke: var(--sk-acc); stroke-width: 4.4; stroke-linecap: round; stroke-linejoin: round; transform: scale(var(--ok, 0)); }`;
 

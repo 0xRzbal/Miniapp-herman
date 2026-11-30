@@ -21,10 +21,18 @@
   --sk-btn-sh: var(--sk-sh);
   --sk-btn-line: var(--sk-ink);
   --sk-alt-sh: var(--sk-sh);
-  --sk-alt-line: var(--sk-ink);
-  /* hub density: button.js reads these two (patched in) */
+  /* hub density: button.js reads these (patched in) */
   --sk-btn-pad: 9px 18px;
   --sk-btn-fs: 14px;
+  /* primary face = hub accent; impact frame flips to ink-on-cream */
+  --sk-btn-bg: var(--sk-pri);
+  --sk-btn-fg: var(--sk-pri-ink);
+  --sk-btn-bg-inv: #f4ede4;
+  --sk-btn-fg-inv: #1a1a1a;
+  /* secondary: charcoal face, muted line */
+  --sk-btn-bg-alt: #2a2a2a;
+  --sk-btn-fg-alt: #e4e4e7;
+  --sk-alt-line: #4d4d4d;
 }
 
 @font-face {

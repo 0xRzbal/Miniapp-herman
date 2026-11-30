@@ -15,13 +15,18 @@ declare module 'react' {
   }
 }
 
+// Bump when public/sakuga/button.js changes: the file is served immutable for 1y
+// and the service worker caches /sakuga/ cache-first, so the URL must change.
+const SAKUGA_VER = '2';
+const SAKUGA_SRC = `/sakuga/button.js?v=${SAKUGA_VER}`;
+
 let loadPromise: Promise<void> | null = null;
 
 function ensureLoaded(): Promise<void> {
   if (loadPromise) return loadPromise;
   loadPromise = new Promise<void>((resolve) => {
     if (customElements.get('sakuga-button')) return resolve();
-    const existing = document.querySelector<HTMLScriptElement>('script[data-sakuga="button"]');
+    const existing = document.querySelector<HTMLScriptElement>(`script[data-sakuga="button"][src="${SAKUGA_SRC}"]`);
     if (existing) {
       if (customElements.get('sakuga-button')) return resolve();
       existing.addEventListener('load', () => resolve());
@@ -29,7 +34,7 @@ function ensureLoaded(): Promise<void> {
       return;
     }
     const s = document.createElement('script');
-    s.src = '/sakuga/button.js';
+    s.src = SAKUGA_SRC;
     s.dataset.sakuga = 'button';
     s.async = true;
     s.addEventListener('load', () => resolve());
