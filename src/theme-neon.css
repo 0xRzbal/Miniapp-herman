@@ -740,3 +740,28 @@ html, body, #root, .app, .app-main, .app-content { overflow-x: clip; }
 .tile-system::before { background: linear-gradient(90deg, var(--m-blue), var(--m-violet) 45%, var(--m-amber) 75%, transparent 95%); }
 .tile-overview::before { background: linear-gradient(90deg, var(--m-accent-soft), transparent 82%); }
 .tile-access::before { background: linear-gradient(90deg, var(--m-amber), transparent 82%); }
+
+/* ── sakuga-toggle di Access Control: diskalakan agar pas di baris ── */
+.acl-toggle {
+  position: relative;
+  width: 58px;
+  height: 30px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.acl-toggle sakuga-toggle {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 108px;
+  height: 54px;
+  margin: 0;
+  transform: translateY(-50%) scale(0.54);
+  transform-origin: right center;
+  /* sprite ON-nya lavender bawaan — hue-rotate ke orange hub (OFF dim, netral) */
+  filter: hue-rotate(132deg) saturate(0.3) brightness(0.66);
+  transition: filter 140ms linear;
+}
+.acl-toggle sakuga-toggle[checked] {
+  filter: hue-rotate(132deg) saturate(1.4) brightness(1.04);
+}

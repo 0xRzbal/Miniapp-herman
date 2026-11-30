@@ -4,6 +4,7 @@ import { SkeletonStats } from '../components/Skeleton';
 import { apiFetch } from '../lib/api';
 import { openExternal } from '../lib/telegram';
 import SakugaButton from '../components/SakugaButton';
+import SakugaToggle from '../components/SakugaToggle';
 
 interface MiniappOnly { hub: boolean; mail: boolean; router: boolean; shot: boolean; nwc: boolean; worksta: boolean; }
 
@@ -221,12 +222,14 @@ export default function Home() {
               <SakugaButton className="ac-link-sakuga" ariaLabel={`Buka ${svc.url} di browser`}
                 onClick={() => openExternal(`https://${svc.url}`)}>{svc.url}</SakugaButton>
             </div>
-            <button
-              className={`toggle ${access[svc.key] ? 'active' : ''}`}
-              aria-label={`${svc.label} access gate`}
-              onClick={() => toggleAccess(svc.key)}
-              disabled={accessLoading}
-            />
+            <span className="acl-toggle">
+              <SakugaToggle
+                checked={!!access[svc.key]}
+                onChange={() => toggleAccess(svc.key)}
+                label={`${svc.label} access gate`}
+                disabled={accessLoading}
+              />
+            </span>
           </div>
         ))}
         {embedServices.map(svc => {
@@ -238,7 +241,7 @@ export default function Home() {
               role="button"
               tabIndex={0}
               aria-label={`Buka ${svc.name}`}
-              onClick={(e) => { if ((e.target as HTMLElement).closest('.toggle')) return; open(); }}
+              onClick={(e) => { if ((e.target as HTMLElement).closest('.acl-toggle')) return; open(); }}
               onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } }}
             >
               <div className="ac-text">
@@ -247,12 +250,14 @@ export default function Home() {
                 <SakugaButton className="ac-link-sakuga" ariaLabel={`Buka ${svc.name} di browser`}
                   onClick={(e) => { e.stopPropagation(); openExternal(`${svc.url}${svc.entryPath}`); }}>{svc.url.replace('https://','')}{svc.entryPath}</SakugaButton>
               </div>
-              <button
-                className={`toggle ${access[svc.id as keyof MiniappOnly] ? 'active' : ''}`}
-                aria-label={`${svc.name} access gate`}
-                onClick={(e) => { e.stopPropagation(); toggleAccess(svc.id as keyof MiniappOnly); }}
-                disabled={accessLoading}
-              />
+              <span className="acl-toggle" onClick={(e) => e.stopPropagation()}>
+                <SakugaToggle
+                  checked={!!access[svc.id as keyof MiniappOnly]}
+                  onChange={() => toggleAccess(svc.id as keyof MiniappOnly)}
+                  label={`${svc.name} access gate`}
+                  disabled={accessLoading}
+                />
+              </span>
             </div>
           );
         })}

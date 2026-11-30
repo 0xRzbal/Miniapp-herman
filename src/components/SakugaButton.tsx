@@ -17,12 +17,12 @@ declare module 'react' {
 
 // Bump when public/sakuga/button.js changes: the file is served immutable for 1y
 // and the service worker caches /sakuga/ cache-first, so the URL must change.
-const SAKUGA_VER = '2';
+const SAKUGA_VER = '3';
 const SAKUGA_SRC = `/sakuga/button.js?v=${SAKUGA_VER}`;
 
 let loadPromise: Promise<void> | null = null;
 
-function ensureLoaded(): Promise<void> {
+export function ensureSakugaLoaded(): Promise<void> {
   if (loadPromise) return loadPromise;
   loadPromise = new Promise<void>((resolve) => {
     if (customElements.get('sakuga-button')) return resolve();
@@ -67,7 +67,7 @@ const SakugaButton = forwardRef<SakugaButtonHandle, SakugaButtonProps>(function 
   useImperativeHandle(ref, () => ({
     done: () => { (elRef.current as any)?.done?.(); },
   }), []);
-  useEffect(() => { ensureLoaded(); }, []);
+  useEffect(() => { ensureSakugaLoaded(); }, []);
   // Untyped tag: custom elements aren't in the JSX intrinsic map.
   const Tag = 'sakuga-button' as unknown as React.FC<any>;
   return (
