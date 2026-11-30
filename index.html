@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
-    <meta name="theme-color" content="#05080a" />
+    <meta name="theme-color" content="#171413" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <title>rzbal Hub</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -18,7 +18,7 @@
         document.documentElement.classList.add('dark');
         document.documentElement.style.colorScheme = 'dark';
         document.documentElement.setAttribute('data-theme', 'dark');
-        var c = '#05080a';
+        var c = '#171413';
         var m = document.querySelector('meta[name="theme-color"]');
         if (m) m.setAttribute('content', c);
         document.write('<style>#splash{background:' + c + '}</style>');
@@ -29,7 +29,7 @@
       (function() {
         function palette() {
           var dark = document.documentElement.classList.contains('dark');
-          return dark ? '#05080a' : '#fdfaf6';
+          return dark ? '#171413' : '#fdfaf6';
         }
         function initTg() {
           var tg = window.Telegram && window.Telegram.WebApp;
@@ -49,9 +49,9 @@
       @font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url('/fonts/Inter-400.woff2') format('woff2')}
       @font-face{font-family:'Inter';font-style:normal;font-weight:600;font-display:swap;src:url('/fonts/Inter-600.woff2') format('woff2')}
       @font-face{font-family:'Inter';font-style:normal;font-weight:700;font-display:swap;src:url('/fonts/Inter-700.woff2') format('woff2')}
-      #splash{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#05080a;z-index:9999;transition:opacity .3s}
+      #splash{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#171413;z-index:9999;transition:opacity .3s}
       #splash.hide{opacity:0;pointer-events:none}
-      #splash .dot{width:10px;height:10px;background:#2bffa3;border:2px solid #2bffa3;box-shadow:0 0 14px rgba(43,255,163,.5);border-radius:50%;animation:pulse 1s ease infinite}
+      #splash .dot{width:10px;height:10px;background:#e56a4a;border:2px solid #ededed;border-radius:50%;animation:pulse 1s ease infinite}
       @keyframes pulse{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1)}}
     </style>
   </head>
