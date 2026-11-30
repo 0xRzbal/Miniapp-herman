@@ -508,3 +508,15 @@ mark.hl {
   font-family: var(--m-display); font-style: italic; font-weight: 800;
   font-size: 15px; color: var(--m-ink);
 }
+
+/* ── Sakuga FX canvas ────────────────────────────────────────
+ * Setiap sakuga-button menaruh canvas.back berukuran host+320px
+ * (buat burst FX). Di halaman list (Notes 28 kartu x 3 ikon) itu
+ * bikin .app-content punya overflow horizontal + scrollbar.
+ * clip (bukan hidden) memotong paint tanpa bikin scroll container,
+ * jadi posisi fixed/sticky dan shadow tombol tetap aman.
+ */
+html, body, #root, .app, .app-main, .app-content { overflow-x: clip; }
+
+/* "Selengkapnya" sakuga di kartu catatan */
+.note-card sakuga-button.sk-mini { margin-top: 9px; display: inline-flex; }

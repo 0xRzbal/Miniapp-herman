@@ -216,6 +216,27 @@ export default function Notes() {
 
   const CLAMP_H = 125;
 
+  // Kartu hanya di-clamp (fade + max-height) kalau isinya benar-benar
+  // melebihi CLAMP_H — sebelumnya SEMUA kartu di-mask, jadi baris
+  // terakhir ikut memudar meski isinya muat, dan catatan ~90-220 char
+  // yang overflow tak punya tombol "Selengkapnya".
+  const [clampedIds, setClampedIds] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    let ro: ResizeObserver | null = null;
+    const measure = () => {
+      const next = new Set<string>();
+      for (const [id, el] of Object.entries(bodyRefs.current)) {
+        if (el && el.scrollHeight > CLAMP_H + 1) next.add(id);
+      }
+      setClampedIds(prev => (prev.size === next.size && [...next].every(x => prev.has(x))) ? prev : next);
+    };
+    measure();
+    document.fonts?.ready?.then(measure).catch(() => {});
+    ro = new ResizeObserver(() => { requestAnimationFrame(measure); });
+    Object.values(bodyRefs.current).forEach(el => el && ro!.observe(el));
+    return () => ro?.disconnect();
+  }, [notes, query, cat, pinnedOnly, expanded]);
+
   const toggleExpand = (id: string) => {
     const el = bodyRefs.current[id];
     const isOpen = expanded.has(id);
@@ -626,9 +647,9 @@ export default function Notes() {
                     bodyRefs.current[n.id] = el;
                     if (el && !el.style.maxHeight) el.style.maxHeight = expanded.has(n.id) ? 'none' : `${CLAMP_H}px`;
                   }}
-                  className={`note-body note-body-anim${expanded.has(n.id) ? '' : ' is-clamped'}`}
+                  className={`note-body note-body-anim${clampedIds.has(n.id) && !expanded.has(n.id) ? ' is-clamped' : ''}`}
                 >{renderText(n.content, query)}</div>
-                {n.content.length > 220 && (
+                {clampedIds.has(n.id) && (
                   <SakugaButton className="sk-mini" variant="secondary" onClick={() => toggleExpand(n.id)}>
                     {expanded.has(n.id) ? 'Ringkas ▲' : 'Selengkapnya ▼'}
                   </SakugaButton>
