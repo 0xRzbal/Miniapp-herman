@@ -1015,3 +1015,43 @@ html, body, #root, .app, .app-main, .app-content { overflow-x: clip; }
   cursor: pointer;
   text-decoration: underline;
 }
+
+/* ── metric sparkline (rolling 48-sample history) ───────────── */
+.metric-spark {
+  display: block;
+  width: 100%;
+  height: 20px;
+  margin-top: 5px;
+  opacity: 0.9;
+  overflow: visible;
+}
+
+/* ── per-service latency chip (Access Control rows) ─────────── */
+.lat-chip {
+  display: inline-block;
+  margin-left: 7px;
+  padding: 1px 7px 2px;
+  border: 1px solid var(--m-line);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.28);
+  font-family: var(--m-display);
+  font-size: 10px;
+  letter-spacing: 0.03em;
+  line-height: 1.45;
+  color: var(--color-text-subtle);
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.lat-chip.ok { color: var(--color-success, #4ade80); border-color: rgba(74, 222, 128, 0.42); }
+.lat-chip.mid { color: var(--m-amber); border-color: rgba(242, 176, 61, 0.42); }
+.lat-chip.bad { color: var(--m-danger); border-color: rgba(229, 72, 77, 0.45); }
+
+/* ── editor word / char counter ─────────────────────────────── */
+.wc-row {
+  margin-top: 6px;
+  text-align: right;
+  font-family: var(--m-display);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  color: var(--color-text-subtle);
+}

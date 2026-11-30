@@ -27,7 +27,22 @@ const VPS_INFO = {
 const fmtBytes = (b: number) => b >= 1073741824 ? (b / 1073741824).toFixed(1) + ' GB' : b >= 1048576 ? (b / 1048576).toFixed(0) + ' MB' : (b / 1024).toFixed(0) + ' KB';
 const fmtUptime = (s: number) => { const d = Math.floor(s / 86400); const h = Math.floor((s % 86400) / 3600); const m = Math.floor((s % 3600) / 60); return d > 0 ? `${d}d ${h}h` : h > 0 ? `${h}h ${m}m` : `${m}m`; };
 
-function Bar({ label, value, pct, color, over }: { label: string; value: string; pct: number; color: string; over?: boolean }) {
+function Spark({ data, color }: { data: number[]; color: string }) {
+  if (data.length === 0) return null;
+  // a single sample renders as a flat line so the graph is visible from the first poll
+  const series = data.length === 1 ? [data[0], data[0]] : data;
+  const w = 100, h = 22, n = series.length;
+  const y = (v: number) => h - 2 - (Math.min(100, Math.max(0, v)) / 100) * (h - 4);
+  const pts = series.map((v, i) => `${((i / (n - 1)) * w).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+  return (
+    <svg className="metric-spark" viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" aria-hidden="true">
+      <polyline points={pts} fill="none" stroke={color} strokeWidth="1.5" vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx={w} cy={y(series[n - 1])} r="1.8" fill={color} />
+    </svg>
+  );
+}
+
+function Bar({ label, value, pct, color, over, spark }: { label: string; value: string; pct: number; color: string; over?: boolean; spark?: number[] }) {
   return (
     <div className="metric">
       <div className="metric-head">
@@ -38,8 +53,9 @@ function Bar({ label, value, pct, color, over }: { label: string; value: string;
         <span className="metric-value" style={{ color }}>{value}</span>
       </div>
       <div className="metric-track">
-        <div className={`metric-fill ${over ? 'over' : ''}`} style={{ width: `${Math.min(100, pct)}%`, background: color, boxShadow: `0 0 10px -2px ${color}` }} />
+        <div className={`metric-fill ${over ? ' over' : ''}`} style={{ width: `${Math.min(100, pct)}%`, background: color, boxShadow: `0 0 10px -2px ${color}` }} />
       </div>
+      {spark && <Spark data={spark} color={color} />}
     </div>
   );
 }
@@ -57,6 +73,44 @@ export default function Home() {
   const [refreshing, setRefreshing] = useState(false);
   const [pullY, setPullY] = useState(0);
 
+  // ── rolling history for the metric sparklines (48 samples ≈ 24 min @30s) ──
+  const HIST_KEY = 'hub-hist';
+  const loadHist = (): { cpu: number[]; mem: number[]; disk: number[] } => {
+    try {
+      const raw = sessionStorage.getItem(HIST_KEY);
+      if (raw) {
+        const p = JSON.parse(raw);
+        if (Array.isArray(p?.cpu) && Array.isArray(p?.mem) && Array.isArray(p?.disk)) return p;
+      }
+    } catch { /* ignore */ }
+    return { cpu: [], mem: [], disk: [] };
+  };
+  const histRef = useRef<{ cpu: number[]; mem: number[]; disk: number[] }>(loadHist());
+  const [hist, setHist] = useState<{ cpu: number[]; mem: number[]; disk: number[] }>(histRef.current);
+  const pushHistory = useCallback((d: SystemStats) => {
+    const push = (arr: number[], v: number) => { if (!Number.isFinite(v)) return; arr.push(Math.min(100, Math.max(0, v))); if (arr.length > 48) arr.shift(); };
+    push(histRef.current.cpu, parseFloat(d.cpu.usage));
+    push(histRef.current.mem, parseFloat(d.memory.pct));
+    push(histRef.current.disk, parseFloat(d.disk.pct));
+    const snap = { cpu: [...histRef.current.cpu], mem: [...histRef.current.mem], disk: [...histRef.current.disk] };
+    setHist(snap);
+    try { sessionStorage.setItem(HIST_KEY, JSON.stringify(snap)); } catch { /* ignore */ }
+  }, []);
+
+  // ── per-service latency probe (no-cors: we only need time-to-response) ──
+  const [lat, setLat] = useState<Record<string, number | 'timeout'>>({});
+  const measureLatency = useCallback(async () => {
+    const results = await Promise.all(embedServices.map(async (svc) => {
+      const t0 = performance.now();
+      try {
+        await fetch(`${svc.url}${svc.entryPath}`, { mode: 'no-cors', cache: 'no-store', signal: AbortSignal.timeout(6000) });
+        return [svc.id, Math.round(performance.now() - t0)] as const;
+      } catch { return [svc.id, 'timeout'] as const; }
+    }));
+    setLat(Object.fromEntries(results) as Record<string, number | 'timeout'>);
+  }, []);
+  useEffect(() => { measureLatency(); }, [measureLatency]);
+
   const check = useCallback(async () => {
     try {
       const res = await fetch('/api/health', { signal: AbortSignal.timeout(4000) });
@@ -65,12 +119,12 @@ export default function Home() {
         setSyncedAt(new Date());
         try {
           const r = await fetch('/api/system', { signal: AbortSignal.timeout(6000) });
-          if (r.ok) { setStats(await r.json()); setStatsError(false); }
+          if (r.ok) { const d = await r.json(); setStats(d); setStatsError(false); pushHistory(d); }
           else setStatsError(true);
         } catch { setStatsError(true); }
       } else setStatus('offline');
     } catch { setStatus('offline'); } finally { setReady(true); }
-  }, []);
+  }, [pushHistory]);
 
   useEffect(() => {
     check();
@@ -90,12 +144,12 @@ export default function Home() {
 
   const doRefresh = useCallback(async () => {
     setRefreshing(true);
-    try { await Promise.all([check(), reloadAccess()]); } finally {
+    try { await Promise.all([check(), reloadAccess(), measureLatency()]); } finally {
       setRefreshing(false);
       setPullY(0);
       haptic('light');
     }
-  }, [check, reloadAccess]);
+  }, [check, reloadAccess, measureLatency]);
 
   const touchStart = useRef<number | null>(null);
   const onTouchStart = (e: React.TouchEvent) => {
@@ -241,9 +295,9 @@ export default function Home() {
           </div>
         ) : stats ? (
           <div className="metric-list">
-            <Bar label="CPU" value={`${stats.cpu.usage}%`} pct={cpuPct} color="var(--m-accent)" />
-            <Bar label="Memory" value={`${fmtBytes(stats.memory.used)} / ${fmtBytes(stats.memory.total)}`} pct={memPct} color="var(--m-violet)" />
-            <Bar label="Disk" value={`${fmtBytes(stats.disk.used)} / ${fmtBytes(stats.disk.total)}`} pct={diskPct} color="var(--m-amber)" />
+            <Bar label="CPU" value={`${stats.cpu.usage}%`} pct={cpuPct} color="var(--m-accent)" spark={hist.cpu} />
+            <Bar label="Memory" value={`${fmtBytes(stats.memory.used)} / ${fmtBytes(stats.memory.total)}`} pct={memPct} color="var(--m-violet)" spark={hist.mem} />
+            <Bar label="Disk" value={`${fmtBytes(stats.disk.used)} / ${fmtBytes(stats.disk.total)}`} pct={diskPct} color="var(--m-amber)" spark={hist.disk} />
           </div>
         ) : (
           <div className="metric-list">
@@ -313,7 +367,12 @@ export default function Home() {
             >
               <div className="ac-text">
                 <div className="ac-label"><span className="ac-idx">{String(2 + embedServices.indexOf(svc)).padStart(2, '0')}</span>{svc.name}</div>
-                <div className="ac-desc">{svc.desc}</div>
+                <div className="ac-desc">
+                  {svc.desc}
+                  <span className={`lat-chip ${typeof lat[svc.id] === 'number' ? (lat[svc.id] as number) < 400 ? 'ok' : (lat[svc.id] as number) < 1200 ? 'mid' : 'bad' : lat[svc.id] === 'timeout' ? 'bad' : ''}`}>
+                    {lat[svc.id] === undefined ? '…' : lat[svc.id] === 'timeout' ? 'timeout' : `${lat[svc.id]}ms`}
+                  </span>
+                </div>
                 <SakugaButton className="ac-link-sakuga" ariaLabel={`Buka ${svc.name} di browser`}
                   onClick={(e) => { e.stopPropagation(); openExternal(`${svc.url}${svc.entryPath}`); }}>{svc.url.replace('https://','')}{svc.entryPath}</SakugaButton>
               </div>

@@ -5,7 +5,7 @@ import Icon from './components/Icon';
 import { haptic, bindBackButton } from './lib/telegram';
 import { applyTheme } from './lib/theme';
 import type { IconName } from './components/Icon';
-import Toast from './components/Toast';
+import Toast, { showToast } from './components/Toast';
 import ErrorBoundary from './components/ErrorBoundary';
 import SakugaButton from './components/SakugaButton';
 
@@ -90,6 +90,18 @@ export default function App() {
     const setVH = () => { document.documentElement.style.setProperty('--vh', `${window.innerHeight * 0.01}px`); };
     setVH(); window.addEventListener('resize', setVH);
     return () => window.removeEventListener('resize', setVH);
+  }, []);
+
+  // toast when a newer service worker takes over (deploy happened mid-session)
+  useEffect(() => {
+    if (!('serviceWorker' in navigator)) return;
+    let hadController = !!navigator.serviceWorker.controller;
+    const onChange = () => {
+      if (hadController) showToast('Hub diperbarui — tutup & buka ulang untuk versi terbaru', 'info');
+      hadController = true;
+    };
+    navigator.serviceWorker.addEventListener('controllerchange', onChange);
+    return () => navigator.serviceWorker.removeEventListener('controllerchange', onChange);
   }, []);
 
 

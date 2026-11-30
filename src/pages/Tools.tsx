@@ -11,7 +11,157 @@ interface Tool { id: string; name: string; icon: string; description: string; pl
 const LOCAL_TOOLS: Tool[] = [
   { id: 'pair-lines', name: 'Pair Lines', icon: '||', description: 'Kelompokkan per paragraf, pilih kolom, gabung dengan pemisah.', placeholder: 'Tempel teks...' },
   { id: 'secret-link', name: 'Secret Link', icon: '1x', description: 'Tautan sekali baca — teks hangus setelah dibuka.', placeholder: '' },
+  { id: 'uuid', name: 'UUID Gen', icon: 'ID', description: 'Bikin UUID v4 massal, off-line.', placeholder: '' },
+  { id: 'timestamp', name: 'Timestamp', icon: 'ts', description: 'Unix ↔ tanggal ↔ WIB, plus selisih relatif.', placeholder: `` },
+  { id: 'jwt', name: 'JWT Decode', icon: 'JW', description: 'Baca header & payload token, cek masa berlaku.', placeholder: '' },
+  { id: 'hash', name: 'Hash Text', icon: '#', description: 'SHA-1/256/384/512 langsung di device.', placeholder: '' },
 ];
+
+// ── on-device tools (no network round-trip) ─────────────────
+const uuidV4 = (): string => {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
+  });
+};
+
+function UuidTool({ onResult }: { onResult: (r: string) => void }) {
+  const [count, setCount] = useState('5');
+  const gen = () => {
+    const n = Math.max(1, Math.min(200, parseInt(count, 10) || 1));
+    const out = Array.from({ length: n }, uuidV4);
+    onResult(out.join('\n'));
+    showToast(`${n} UUID dibuat`, 'success');
+  };
+  return (
+    <>
+      <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+        <label style={{ fontSize: 12, color: 'var(--text-muted)' }}>Jumlah</label>
+        <input className="input" value={count} inputMode="numeric" onChange={e => setCount(e.target.value)} style={{ width: 80, textAlign: 'center' }} />
+        <span style={{ fontSize: 11, color: 'var(--text-subtle)' }}>maks 200</span>
+      </div>
+      <div style={{ marginTop: 12 }}>
+        <SakugaButton style={{ width: '100%' }} onClick={gen}>Generate</SakugaButton>
+      </div>
+    </>
+  );
+}
+
+function relTime(ms: number): string {
+  const diff = ms - Date.now();
+  const abs = Math.abs(diff);
+  const rtf = new Intl.RelativeTimeFormat('id', { numeric: 'auto' });
+  if (abs < 60000) return rtf.format(Math.round(diff / 1000), 'second');
+  if (abs < 3600000) return rtf.format(Math.round(diff / 60000), 'minute');
+  if (abs < 86400000) return rtf.format(Math.round(diff / 3600000), 'hour');
+  if (abs < 2592000000) return rtf.format(Math.round(diff / 86400000), 'day');
+  return rtf.format(Math.round(diff / 2592000000), 'month');
+}
+
+function TimestampTool({ onResult }: { onResult: (r: string) => void }) {
+  const [input, setInput] = useState('');
+  const convert = (rawArg?: string) => {
+    const raw = (rawArg ?? input).trim();
+    if (!raw) return showToast('Masukkan timestamp atau tanggal', 'error');
+    let d: Date | null = null;
+    if (/^-?\d+$/.test(raw)) {
+      const num = Number(raw);
+      d = new Date(raw.replace('-', '').length > 10 ? num : num * 1000);
+    } else {
+      const p = new Date(raw);
+      if (!isNaN(p.getTime())) d = p;
+    }
+    if (!d || isNaN(d.getTime())) return showToast('Format tidak dikenali', 'error');
+    const t = d.getTime();
+    const wib = new Intl.DateTimeFormat('id-ID', { dateStyle: 'full', timeStyle: 'medium', timeZone: 'Asia/Jakarta' }).format(d);
+    const out = [
+      `Unix detik : ${Math.floor(t / 1000)}`,
+      `Unix ms    : ${t}`,
+      `ISO UTC    : ${d.toISOString()}`,
+      `WIB        : ${wib} WIB`,
+      `Relatif    : ${relTime(t)}`,
+    ].join('\n');
+    onResult(out);
+    showToast('Dikonversi', 'success');
+  };
+  return (
+    <>
+      <textarea className="textarea" aria-label="Input timestamp" placeholder="1750000000, 1750000000000, 2026-11-30T10:00:00Z, atau 30 Nov 2026 10:00..." value={input} onChange={e => setInput(e.target.value)} rows={3} />
+      <div style={{ marginTop: 12, display: 'flex', gap: 8 }}>
+        <SakugaButton style={{ flex: 1 }} onClick={() => convert()}>Konversi</SakugaButton>
+        <SakugaButton variant="secondary" onClick={() => { const now = String(Math.floor(Date.now() / 1000)); setInput(now); convert(now); }}>Sekarang</SakugaButton>
+      </div>
+    </>
+  );
+}
+
+function JwtTool({ onResult }: { onResult: (r: string) => void }) {
+  const [token, setToken] = useState('');
+  const decode = () => {
+    const t = token.trim().replace(/^Bearer\s+/i, '');
+    const parts = t.split('.');
+    if (parts.length < 2) return showToast('Bukan format JWT (butuh header.payload)', 'error');
+    const b64 = (s: string) => {
+      let v = s.replace(/-/g, '+').replace(/_/g, '/');
+      while (v.length % 4) v += '=';
+      return v;
+    };
+    try {
+      const dec = (s: string) => JSON.parse(decodeURIComponent(escape(atob(b64(s)))));
+      const header = dec(parts[0]);
+      const payload = dec(parts[1]);
+      const fmtTs = (v: number) => `${new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'medium', timeZone: 'Asia/Jakarta' }).format(new Date(v * 1000))} WIB`;
+      const lines = ['-- HEADER --', JSON.stringify(header, null, 2), '', '-- PAYLOAD --', JSON.stringify(payload, null, 2)];
+      const nowSec = Date.now() / 1000;
+      if (typeof payload.exp === 'number') lines.push('', `exp : ${fmtTs(payload.exp)} (${payload.exp > nowSec ? 'masih berlaku' : 'KADALUWARSA'})`);
+      if (typeof payload.iat === 'number') lines.push(`iat : ${fmtTs(payload.iat)}`);
+      if (typeof payload.nbf === 'number') lines.push(`nbf : ${fmtTs(payload.nbf)}`);
+      if (payload.iss) lines.push(`iss : ${payload.iss}`);
+      if (payload.aud) lines.push(`aud : ${Array.isArray(payload.aud) ? payload.aud.join(', ') : payload.aud}`);
+      onResult(lines.join('\n'));
+      showToast('Token didekode', 'success');
+    } catch { showToast('Gagal decode — base64/JSON tidak valid', 'error'); }
+  };
+  return (
+    <>
+      <textarea className="textarea" aria-label="Input JWT" placeholder="eyJhbGciOi...header.payload.signature" value={token} onChange={e => setToken(e.target.value)} rows={4} />
+      <div style={{ marginTop: 12, display: 'flex', gap: 8 }}>
+        <SakugaButton style={{ flex: 1 }} onClick={decode}>Decode</SakugaButton>
+        <SakugaButton variant="secondary" onClick={() => { setToken(''); onResult(''); }}>Clear</SakugaButton>
+      </div>
+    </>
+  );
+}
+
+function HashTool({ onResult }: { onResult: (r: string) => void }) {
+  const [input, setInput] = useState('');
+  const [algo, setAlgo] = useState('SHA-256');
+  const [busy, setBusy] = useState(false);
+  const hash = async () => {
+    if (!input) return showToast('Masukkan teks dulu', 'error');
+    setBusy(true);
+    try {
+      const buf = await crypto.subtle.digest(algo, new TextEncoder().encode(input));
+      const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      onResult(`${algo}\n${hex}`);
+      showToast('Hash dibuat', 'success');
+    } catch { showToast('Algoritma tidak didukung device ini', 'error'); }
+    finally { setBusy(false); }
+  };
+  return (
+    <>
+      <select className="select" style={{ width: '100%', marginBottom: 10 }} value={algo} onChange={e => setAlgo(e.target.value)} aria-label="Algoritma hash">
+        {['SHA-1', 'SHA-256', 'SHA-384', 'SHA-512'].map(a => <option key={a} value={a}>{a}</option>)}
+      </select>
+      <textarea className="textarea" aria-label="Input hash" placeholder="Teks yang mau di-hash..." value={input} onChange={e => setInput(e.target.value)} rows={5} />
+      <div style={{ marginTop: 12, display: 'flex', gap: 8 }}>
+        <SakugaButton style={{ flex: 1 }} onClick={hash} disabled={busy}>{busy ? 'Menghitung...' : 'Hash'}</SakugaButton>
+        <SakugaButton variant="secondary" onClick={() => { setInput(''); onResult(''); }}>Clear</SakugaButton>
+      </div>
+    </>
+  );
+}
 
 const CHK_ON = { width: 18, height: 18, borderRadius: 4, border: '2px solid rgba(255,255,255,.4)', background: 'var(--text)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, fontWeight: 800, color: 'var(--bg)', flexShrink: 0 } as const;
 const CHK_OFF = { width: 18, height: 18, borderRadius: 4, border: '2px solid var(--border)', background: 'transparent', flexShrink: 0 } as const;
@@ -189,6 +339,10 @@ export default function Tools() {
   const isExtractFields = activeTool === 'strip-text';
   const isPairLines = activeTool === 'pair-lines';
   const isSecretLink = activeTool === 'secret-link';
+  const isUuid = activeTool === 'uuid';
+  const isTimestamp = activeTool === 'timestamp';
+  const isJwt = activeTool === 'jwt';
+  const isHash = activeTool === 'hash';
 
   const runRef = useRef<SakugaButtonHandle>(null);
 
@@ -292,6 +446,14 @@ export default function Tools() {
           <PairLinesTool onResult={setResult} />
         ) : isSecretLink ? (
           <SecretLinkTool />
+        ) : isUuid ? (
+          <UuidTool onResult={setResult} />
+        ) : isTimestamp ? (
+          <TimestampTool onResult={setResult} />
+        ) : isJwt ? (
+          <JwtTool onResult={setResult} />
+        ) : isHash ? (
+          <HashTool onResult={setResult} />
         ) : (
           <>
             {tool?.options && (

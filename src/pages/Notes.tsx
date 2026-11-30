@@ -373,6 +373,24 @@ export default function Notes() {
 
   const exitSelect = () => { setSelectMode(false); setSelected(new Set()); };
 
+  // export all notes (or only the current selection in select mode) as a Markdown file
+  const exportNotes = () => {
+    const list = selectMode && selected.size ? notes.filter(n => selected.has(n.id)) : notes;
+    if (!list.length) return showToast('Tidak ada catatan untuk diekspor', 'error');
+    const md = list.map(n => {
+      const body = n.content.replace(/\n/g, '\n');
+      return `# ${n.title || 'Tanpa judul'}\n\n${body}\n\n_${fmtTime(n.updatedAt || n.createdAt)}_`;
+    }).join('\n\n---\n\n');
+    const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = `rzbal-catatan-${new Date().toISOString().slice(0, 10)}.md`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    haptic('success');
+    showToast(`${list.length} catatan diekspor`, 'success');
+  };
+
   const cancelPress = () => {
     if (pressTimer.current) { clearTimeout(pressTimer.current); pressTimer.current = null; }
   };
@@ -479,6 +497,11 @@ export default function Notes() {
         </div>
         <div style={{ display: 'flex', gap: 6 }}>
           {!showNew && notes.length > 0 && (
+            <SakugaButton variant="secondary" ariaLabel="Ekspor catatan ke file Markdown" onClick={exportNotes}>
+              {selectMode && selected.size ? `Ekspor ${selected.size}` : 'Ekspor'}
+            </SakugaButton>
+          )}
+          {!showNew && notes.length > 0 && (
             <SakugaButton variant="secondary" onClick={() => (selectMode ? exitSelect() : setSelectMode(true))}>
               {selectMode ? 'Batal' : 'Pilih'}
             </SakugaButton>
@@ -498,6 +521,7 @@ export default function Notes() {
             value={content}
             onChange={e => setContent(e.target.value)}
           />
+          <div className="wc-row">{content.trim() ? content.trim().split(/\s+/).length : 0} kata · {content.length} karakter</div>
           <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
             <SakugaButton style={{ flex: 1 }} onClick={save}>Tambah</SakugaButton>
             <SakugaButton variant="secondary" onClick={cancel}>Batal</SakugaButton>
@@ -600,6 +624,7 @@ export default function Notes() {
                     value={content}
                     onChange={e => setContent(e.target.value)}
                   />
+                  <div className="wc-row">{content.trim() ? content.trim().split(/\s+/).length : 0} kata · {content.length} karakter</div>
                   <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
                     <SakugaButton style={{ flex: 1 }} onClick={save}>Simpan</SakugaButton>
                     <SakugaButton variant="secondary" onClick={cancel}>Batal</SakugaButton>
