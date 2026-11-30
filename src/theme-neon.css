@@ -575,7 +575,7 @@ mark.hl {
 ::-webkit-scrollbar-track { background: transparent; }
 
 /* Konten tidak tertutup nav bawah */
-.app-content { padding-bottom: calc(78px + env(safe-area-inset-bottom, 0)); }
+.app-content { padding-bottom: calc(18px + env(safe-area-inset-bottom, 0)); }
 
 /* Chip bar */
 .cat-bar { gap: 6px; padding-bottom: 10px; }
@@ -858,7 +858,7 @@ html, body, #root, .app, .app-main, .app-content { overflow-x: clip; }
   text-shadow: 0 0 8px rgba(229, 106, 74, 0.45);
 }
 .hub-foot {
-  margin: 16px 0 4px;
+  margin: 12px 0 0;
   text-align: center;
   font-family: var(--m-display);
   font-size: 9.5px;
