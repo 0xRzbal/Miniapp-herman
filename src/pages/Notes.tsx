@@ -214,7 +214,7 @@ export default function Notes() {
   const [bulkBusy, setBulkBusy] = useState(false);
   const [bulkConfirm, setBulkConfirm] = useState(false);
 
-  const CLAMP_H = 125;
+  const CLAMP_H = 114; // 5 baris x line-height 22.7px — biar potongan pas di batas baris
 
   // Kartu hanya di-clamp (fade + max-height) kalau isinya benar-benar
   // melebihi CLAMP_H — sebelumnya SEMUA kartu di-mask, jadi baris

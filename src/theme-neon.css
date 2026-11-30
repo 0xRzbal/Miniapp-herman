@@ -1,0 +1,642 @@
+/* ═══════════════════════════════════════════════════════════
+   rzbal Hub · NEON TERMINAL SKIN
+   Cyberpunk terminal: near-black blue-green base, phosphor
+   green + cyan accents, monospace display type, CRT scanlines,
+   hard offset shadows tetap dipakai biar nyatu sama sakuga-button.
+   Layer ini diimpor TERAKHIR supaya menimpa App.css.
+   ═══════════════════════════════════════════════════════════ */
+
+:root {
+  /* palet terminal — hitam kehijauan, teks phosphor */
+  --color-bg: #05080a;
+  --color-bg-alt: #080d10;
+  --color-surface: #0c1216;
+  --color-surface-2: #101a20;
+  --color-surface-3: #15242b;
+  --color-border: #22343c;
+  --color-border-subtle: #18262c;
+  --color-sidebar: #060a0cf2;
+  --color-text-main: #d9f6ec;
+  --color-text-muted: #a3c9ba;
+  --color-text-subtle: #7a9e90;
+  --text-secondary: #b2d4c6;
+
+  /* bahasa terminal */
+  --m-ink: #d9f6ec;
+  --m-line: #22343c;
+  --m-line-strong: #2f5d4e;
+  --m-paper: #0c1216;
+  --m-paper-2: #101a20;
+  --m-shadow: #041510;
+  --m-shadow-acc: #0a3d2c;
+  --m-accent: #2bffa3;
+  --m-accent-2: #35e0ff;
+  --m-accent-soft: #7dffc4;
+  --m-danger: #ff4d6d;
+  --m-radius: 10px;
+  --m-radius-sm: 8px;
+  --m-bw: 2px;
+  --m-sh: 4px 5px 0 var(--m-shadow);
+  --m-sh-sm: 2px 3px 0 var(--m-shadow);
+  --m-sh-acc: 4px 5px 0 var(--m-shadow-acc);
+  --m-glow: 0 0 14px rgba(43, 255, 163, 0.28);
+  --m-display: 'JetBrains Mono', 'Cascadia Mono', 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+
+  /* brand tokens (dipakai index.css + komponen) */
+  --color-brand-300: #7dffc4;
+  --color-brand-400: #5affb6;
+  --color-brand-500: #2bffa3;
+  --color-brand-600: #1fd88a;
+  --color-primary: var(--color-brand-500);
+  --color-accent-text: var(--color-brand-300);
+  --color-primary-hover: var(--color-brand-600);
+  --accent: var(--color-brand-500);
+  --accent-glow: rgba(43, 255, 163, 0.14);
+  --accent-gradient: linear-gradient(135deg, #2bffa3, #35e0ff);
+  --shadow-focus: 0 0 0 3px rgba(43, 255, 163, 0.28);
+  --ios-purple: #35e0ff;
+  --ios-yellow: #ffd166;
+  --ios-green: var(--m-accent);
+  --ios-red: var(--m-danger);
+  --border-strong: #2f5d4e;
+
+  --radius-brand-lg: 10px;
+  --radius-brand: 9px;
+  --radius-lg: 10px;
+  --radius: 9px;
+  --radius-sm: 7px;
+}
+
+/* ── CRT scanlines overlay ────────────────────────────────── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.16) 0 1px,
+    transparent 1px 3px
+  );
+  opacity: 0.32;
+}
+
+/* ── Panel: satu bentuk untuk semua kartu ─────────────────── */
+.card,
+.tile,
+.note-card,
+.note-edit-card,
+.stat-card,
+.hero-card,
+.ac-card,
+.confirm-box,
+.note-sheet,
+.modal-box,
+.embed-box,
+.empty-state {
+  background: var(--m-paper);
+  border: var(--m-bw) solid var(--m-line);
+  border-radius: var(--m-radius);
+  box-shadow: var(--m-sh);
+}
+
+.card::before { display: none; }
+
+.card { padding: 16px 17px; }
+
+.note-card,
+.note-edit-card,
+.confirm-box,
+.note-sheet,
+.modal-box,
+.embed-box,
+.empty-state {
+  border-color: var(--m-line-strong);
+}
+
+.note-card:hover,
+.tile:hover,
+.card:hover {
+  border-color: var(--m-accent);
+  box-shadow: var(--m-sh-acc), var(--m-glow);
+}
+
+.note-edit-card,
+.note-card.selected {
+  border-color: var(--m-accent);
+  box-shadow: 4px 5px 0 var(--m-shadow-acc), var(--m-glow);
+}
+
+/* Panel aktif: grid terminal + glow aksen */
+.tile-hero {
+  border-color: var(--m-line-strong);
+  box-shadow: var(--m-sh-acc);
+  background:
+    linear-gradient(rgba(43, 255, 163, 0.045) 1px, transparent 1px) 0 0 / 100% 22px,
+    linear-gradient(90deg, rgba(43, 255, 163, 0.045) 1px, transparent 1px) 0 0 / 22px 100%,
+    linear-gradient(160deg, #0f1c1a 0%, var(--m-paper) 62%);
+}
+
+/* ── Tipografi display: mono uppercase ────────────────────── */
+.tile-hero h2,
+.confirm-title,
+.hero-card h2 {
+  font-family: var(--m-display);
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.15;
+}
+
+.tile-hero h2 {
+  font-size: 23px;
+  margin-bottom: 2px;
+  color: var(--m-ink);
+  text-shadow: var(--m-glow);
+}
+
+/* kursor terminal berkedip di hero */
+.tile-hero h2::after {
+  content: '▮';
+  margin-left: 6px;
+  color: var(--m-accent);
+  font-size: 0.8em;
+  animation: m-blink 1.1s steps(1) infinite;
+}
+
+@keyframes m-blink { 50% { opacity: 0; } }
+
+.tile-hero p {
+  font-family: var(--m-display);
+  font-size: 11px;
+  color: var(--m-accent-soft);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.section-title,
+.tile-title,
+.note-edit-head,
+.ac-sub {
+  font-family: var(--m-display);
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--m-accent);
+}
+
+.section-title { font-size: 11px; }
+
+.section-title::after {
+  display: block;
+  content: '';
+  flex: 1;
+  height: 2px;
+  background: linear-gradient(90deg, var(--m-line-strong), transparent);
+}
+
+.tile-title {
+  font-size: 11px;
+  color: var(--m-accent);
+  align-items: baseline;
+}
+
+.tile-title span {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--color-text-muted);
+}
+
+/* Angka besar: mono tebal */
+.hero-clock strong,
+.metric-value,
+.mini-stat strong,
+.note-date-val {
+  font-family: var(--m-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.hero-clock strong {
+  font-size: 27px;
+  font-weight: 700;
+  color: var(--m-accent);
+  text-shadow: var(--m-glow);
+}
+
+.hero-clock span {
+  font-family: var(--m-display);
+  font-size: 10px;
+  color: #b9dccc;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+
+.note-title {
+  font-family: var(--m-display);
+  font-style: normal;
+  font-weight: 700;
+  font-size: 13.5px;
+  color: var(--m-ink);
+  letter-spacing: 0.01em;
+}
+
+/* ── Chrome: header + tab bar ─────────────────────────────── */
+.app-header {
+  background: #060a0c;
+  border-bottom: var(--m-bw) solid var(--m-line);
+}
+
+.app-header-role {
+  background: transparent;
+  color: var(--m-accent);
+  border: 1.5px solid var(--m-accent);
+  box-shadow: 0 0 10px rgba(43, 255, 163, 0.2);
+  font-family: var(--m-display);
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 10px;
+}
+
+.tab-bar {
+  background: #060a0c;
+  border-top: var(--m-bw) solid var(--m-line);
+}
+
+.tab-item {
+  border-radius: 9px;
+  border: 2px solid transparent;
+}
+
+.tab-item.active {
+  background: rgba(43, 255, 163, 0.09);
+  color: var(--m-accent);
+  border-color: rgba(43, 255, 163, 0.45);
+  box-shadow: 0 0 14px rgba(43, 255, 163, 0.18);
+}
+
+.tab-item.active .tab-label {
+  color: var(--m-accent);
+  font-weight: 700;
+  font-family: var(--m-display);
+  font-style: normal;
+  letter-spacing: 0.04em;
+}
+
+.tab-item.active .tab-icon svg,
+.tab-item.active svg { color: var(--m-accent) !important; }
+
+.tab-item.active::after { display: none; }
+
+/* ── Input family ─────────────────────────────────────────── */
+.input,
+.textarea,
+.select,
+.search-wrap,
+.search-input,
+.result-area {
+  background: var(--m-paper-2);
+  border: var(--m-bw) solid var(--m-line);
+  border-radius: var(--m-radius-sm);
+  color: var(--color-text-main);
+  box-shadow: none;
+}
+
+.input:focus,
+.textarea:focus,
+.search-input:focus,
+.search-wrap:focus-within {
+  border-color: var(--m-accent);
+  box-shadow: 0 0 12px rgba(43, 255, 163, 0.18);
+  outline: none;
+}
+
+.result-area {
+  box-shadow: var(--m-sh-sm);
+  border-color: var(--m-line-strong);
+}
+
+.search-icon { color: var(--color-text-muted); }
+
+/* ── Overlay: dialog & toast ──────────────────────────────── */
+.confirm-box {
+  border: 2.5px solid var(--m-accent);
+  box-shadow: 6px 7px 0 var(--m-shadow-acc), var(--m-glow);
+}
+
+.toast {
+  background: var(--m-paper);
+  border: 2px solid var(--m-line-strong);
+  border-radius: 9px;
+  box-shadow: 4px 5px 0 var(--m-shadow);
+  color: var(--m-ink);
+  font-family: var(--m-display);
+  font-size: 12px;
+}
+
+.toast.success { background: #06331f; border-color: var(--m-accent); color: #d9ffe9; box-shadow: 4px 5px 0 var(--m-shadow-acc); }
+.toast.error { background: #33060f; border-color: var(--m-danger); color: #ffe3ea; box-shadow: 4px 5px 0 #2a060e; }
+.toast.info { background: var(--m-paper-2); border-color: var(--m-accent-2); }
+
+/* ── Blok kecil di dalam panel ────────────────────────────── */
+.mini-stat {
+  background: var(--m-paper-2);
+  border: 1.5px solid var(--m-line);
+  border-radius: 8px;
+  box-shadow: 2px 2px 0 var(--m-shadow);
+}
+
+.mini-stat span {
+  font-family: var(--m-display);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.mini-stat strong { font-size: 15px; color: var(--m-accent); }
+
+.metric-track,
+.renew-track {
+  height: 9px;
+  border-radius: 4px;
+  background: #060a0c;
+  border: 1.5px solid var(--m-line);
+  box-shadow: none;
+  overflow: hidden;
+}
+
+.metric-fill,
+.renew-fill {
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--m-accent), var(--m-accent-2));
+  box-shadow: 0 0 8px rgba(43, 255, 163, 0.5);
+}
+
+.list-item { padding: 9px 0; min-height: 38px; }
+
+.list-item + .list-item {
+  border-top: 1.5px dashed var(--m-line);
+}
+
+.list-item-label { font-size: 13px; font-weight: 500; }
+
+.list-item-value { font-family: var(--m-display); font-size: 12px; }
+
+/* ── Notes ────────────────────────────────────────────────── */
+.note-card { padding: 15px 16px 13px; }
+
+.note-body { color: #a9cabb; }
+
+.note-meta {
+  color: #8fb3a4;
+  font-family: var(--m-display);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+}
+
+.note-link {
+  background: rgba(43, 255, 163, 0.1);
+  border: 1.5px solid rgba(43, 255, 163, 0.45);
+  border-radius: 6px;
+  color: var(--m-accent-soft);
+  font-family: var(--m-display);
+  font-size: 11px;
+}
+
+.note-count-pill,
+.notes-count {
+  background: var(--m-accent);
+  color: #04120c;
+  border: 1.5px solid var(--m-accent);
+  font-family: var(--m-display);
+  font-style: normal;
+  font-weight: 700;
+  box-shadow: 0 0 10px rgba(43, 255, 163, 0.3);
+}
+
+.note-pin-mark { background: var(--m-accent); box-shadow: 0 0 8px rgba(43, 255, 163, 0.6); }
+
+.hl,
+mark.hl {
+  background: rgba(53, 224, 255, 0.22);
+  color: var(--m-ink);
+  border-radius: 3px;
+}
+
+/* Bulk bar (notes) */
+.bulk-bar {
+  background: var(--m-paper);
+  border: 2px solid var(--m-accent);
+  border-radius: 10px;
+  box-shadow: 4px 5px 0 var(--m-shadow-acc), var(--m-glow);
+}
+
+.bulk-btn {
+  background: var(--m-paper-2);
+  border: 1.5px solid var(--m-line-strong);
+  border-radius: 7px;
+  box-shadow: 1.5px 2px 0 var(--m-shadow);
+}
+
+.bulk-btn.danger { color: #ff8fa3; border-color: rgba(255, 77, 109, 0.6); }
+
+/* ── Empty state & skeleton ───────────────────────────────── */
+.empty-state {
+  border-style: dashed;
+  border-color: var(--m-line-strong);
+  background:
+    linear-gradient(rgba(43, 255, 163, 0.03) 1px, transparent 1px) 0 0 / 100% 18px,
+    var(--m-paper);
+}
+
+.empty-state strong {
+  font-family: var(--m-display);
+  font-style: normal;
+  font-weight: 700;
+  color: var(--m-accent);
+  letter-spacing: 0.04em;
+}
+
+.skeleton {
+  background: linear-gradient(90deg, #101a20 25%, #15242b 37%, #101a20 63%);
+  background-size: 400% 100%;
+  border-radius: 5px;
+}
+
+.badge.ok {
+  background: rgba(43, 255, 163, 0.12);
+  border: 1.5px solid rgba(43, 255, 163, 0.5);
+  color: var(--m-accent);
+  font-family: var(--m-display);
+}
+
+/* ── Desktop sidebar ──────────────────────────────────────── */
+@media (min-width: 900px) {
+  .tab-bar {
+    background: #060a0c;
+    border-right: var(--m-bw) solid var(--m-line);
+  }
+
+  .sidebar-brand {
+    border-bottom: 2px dashed var(--m-line);
+    padding-bottom: 14px;
+  }
+
+  .sidebar-brand-logo {
+    background: var(--m-accent);
+    border: 2px solid var(--m-accent);
+    box-shadow: 0 0 16px rgba(43, 255, 163, 0.4);
+    border-radius: 9px;
+  }
+
+  .sidebar-brand-name {
+    font-family: var(--m-display);
+    font-style: normal;
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--m-ink);
+    letter-spacing: 0.04em;
+  }
+
+  .sidebar-brand-sub { color: var(--color-text-subtle); }
+
+  .tab-item { border-radius: 9px; }
+
+  .tab-item:hover { background: var(--m-paper-2); }
+
+  .tab-item.active {
+    background: rgba(43, 255, 163, 0.09);
+    box-shadow: 0 0 14px rgba(43, 255, 163, 0.18);
+    border-color: rgba(43, 255, 163, 0.45);
+  }
+
+  .tab-item.active::after { display: none; }
+
+  .tile-access .ac-row:hover { background: var(--m-paper-2); }
+
+  .ac-row-link:hover { background: var(--m-paper-2); }
+}
+
+/* Access control rows: garis pemisah putus-putus */
+.ac-row + .ac-row { border-top: 1.5px dashed var(--m-line); }
+
+.ac-label { font-size: 13.5px; font-weight: 600; color: var(--m-ink); }
+
+/* Embed frame */
+.embed-box { background: var(--color-bg); }
+
+/* Scrollbar terminal */
+::-webkit-scrollbar-thumb { background-color: #22343c; }
+::-webkit-scrollbar-thumb:hover { background-color: var(--m-accent); }
+* { scrollbar-color: #22343c transparent; }
+
+/* ── Perbaikan state & detail ─────────────────────────────── */
+/* Tab aktif: ikon ikut accent */
+.tab-item.active .tab-icon,
+.tab-item.active .tab-icon * { color: var(--m-accent) !important; }
+.tab-item .tab-icon { display: flex; justify-content: center; }
+.tab-item.active { padding-top: 8px; }
+
+/* Tab non-aktif: satu warna */
+.tab-item { color: var(--color-text-muted) !important; }
+.tab-item .tab-icon svg { color: var(--color-text-muted) !important; }
+.tab-item.active { color: var(--m-accent) !important; }
+.tab-item.active .tab-icon svg { color: var(--m-accent) !important; }
+
+/* Track meter */
+.metric-track,
+.renew-track {
+  border: var(--m-bw) solid var(--m-line-strong);
+  background: #060a0c;
+}
+
+.metric-fill,
+.renew-fill { min-height: 100%; }
+
+/* Scrollbar: ramping tanpa arrow chrome */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-button { display: none; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* Konten tidak tertutup nav bawah */
+.app-content { padding-bottom: calc(54px + env(safe-area-inset-bottom, 0)); }
+
+/* Chip bar */
+.cat-bar { gap: 6px; padding-bottom: 10px; }
+
+/* Header notes */
+.notes-head { margin-bottom: 14px; }
+.search-wrap { margin-bottom: 12px; }
+
+/* Grid tools */
+.tools-grid { gap: 11px; }
+@media (min-width: 900px) { .tools-grid { gap: 14px; } }
+.apps-grid { gap: 11px; }
+@media (min-width: 900px) { .apps-grid { gap: 14px; } }
+.bento { gap: 11px; }
+@media (min-width: 900px) { .bento { gap: 14px; } }
+
+/* Deskripsi tool: jangan italic, title mono */
+.tool-tile-desc { font-style: normal; color: #a9cbbc; }
+.tool-tile-name {
+  font-family: var(--m-display); font-style: normal; font-weight: 700;
+  font-size: 14px; color: var(--m-ink); letter-spacing: 0.02em;
+}
+
+/* ── Sakuga FX canvas ────────────────────────────────────────
+ * Setiap sakuga-button menaruh canvas.back berukuran host+320px
+ * (buat burst FX). Di halaman list (Notes 28 kartu x 3 ikon) itu
+ * bikin .app-content punya overflow horizontal + scrollbar.
+ * clip (bukan hidden) memotong paint tanpa bikin scroll container,
+ * jadi posisi fixed/sticky dan shadow tombol tetap aman.
+ */
+html, body, #root, .app, .app-main, .app-content { overflow-x: clip; }
+
+/* "Selengkapnya": link terminal, bukan chip */
+.note-card sakuga-button.sk-mini {
+  margin-top: 8px;
+  display: inline-flex;
+  --sk-btn-bg-alt: transparent;
+  --sk-btn-fg-alt: var(--m-accent);
+  --sk-alt-line: rgba(43, 255, 163, 0.55);
+  --sk-btn-sh: none;
+  --sk-btn-pad: 3px 9px;
+  --sk-btn-fs: 10.5px;
+  --sk-r: 6px;
+  --sk-bw: 1.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* Fade clamp: memudar halus, bukan terpotong di tengah huruf */
+.note-body.is-clamped {
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 74%, rgba(0, 0, 0, 0.12) 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 74%, rgba(0, 0, 0, 0.12) 100%);
+}
+
+/* Selection & focus ring ikut aksen neon */
+::selection { background: rgba(43, 255, 163, 0.28) !important; color: #04120c !important; }
+
+/* Label kecil (tanggal, sisa hari, dsb) jangan terlalu redup */
+.metric-label,
+.metric-foot,
+.renew-label,
+.list-item-sub,
+.tile-hero small { color: #a9c9bb; }
+
+/* Placeholder & subtitle jangan redup */
+.input::placeholder, .textarea::placeholder, .search-input::placeholder { color: #86aa9c; }
+.tool-tile-desc, .app-tile-desc, .tile-desc { color: #a9cbbc; }
+/* Border kartu seragam (beberapa tile masih pakai --color-border lama) */
+.tool-tile, .app-tile, .card, .tile { border-color: var(--m-line); }
