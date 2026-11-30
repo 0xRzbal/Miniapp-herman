@@ -35,6 +35,7 @@ export const ICONS: Record<string, string> = {
   camera: 'M9 2 7.17 4H4C2.9 4 2 4.9 2 6v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8.8c-2.09 0-3.8 1.71-3.8 3.8s1.71 3.8 3.8 3.8 3.8-1.71 3.8-3.8-1.71-3.8-3.8-3.8z',
   card: 'M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z',
   terminal: 'M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zM9.5 16.5h5v-2h-5v2zm0-4h7v-2h-7v2zm-3 4 4-4-4-4v8z',
+  grid: 'M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z',
   code: 'M9.4 16.6 4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0 4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z',
 };
 
@@ -63,7 +64,7 @@ const staticTabs: Tab[] = [
   { id: 'home', label: 'Home', icon: 'home', type: 'page' },
   { id: 'tools', label: 'Tools', icon: 'tools', type: 'page' },
   { id: 'notes', label: 'Notes', icon: 'doc', type: 'page' },
-  { id: 'apps', label: 'Apps', icon: 'utility', type: 'page' },
+  { id: 'apps', label: 'Apps', icon: 'grid', type: 'page' },
 ];
 
 export const tabs: Tab[] = staticTabs;

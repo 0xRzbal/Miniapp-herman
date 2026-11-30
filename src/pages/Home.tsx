@@ -207,7 +207,7 @@ export default function Home() {
       <div className="tile tile-access">
         <div className="tile-title">Access Control<span>v{APP_VERSION}</span></div>
         {([
-          { key: 'hub' as const, label: 'Full Access', desc: 'Block external browser access', url: 'miniapp-herman-bot.rzbal.xyz', href: 'https://miniapp-herman-bot.rzbal.xyz' },
+          { key: 'hub' as const, label: 'Telegram Only', desc: 'Hub refuses external browser access', url: 'miniapp-herman-bot.rzbal.xyz', href: 'https://miniapp-herman-bot.rzbal.xyz' },
         ]).map(svc => (
           <div key={svc.key} className="ac-row">
             <div className="ac-text">
