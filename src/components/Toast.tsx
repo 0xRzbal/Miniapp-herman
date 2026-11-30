@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { haptic } from '../lib/telegram';
 
 interface ToastMsg {
   id: number;
@@ -10,6 +11,7 @@ let listeners: ((msg: ToastMsg) => void)[] = [];
 let nextId = 0;
 
 export function showToast(message: string, type: ToastMsg['type'] = 'info') {
+  haptic(type === 'success' ? 'success' : type === 'error' ? 'error' : 'light');
   const msg: ToastMsg = { id: nextId++, message, type };
   listeners.forEach((fn) => fn(msg));
 }

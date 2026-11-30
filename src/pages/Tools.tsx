@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { apiFetch } from '../lib/api';
 import { showToast } from '../components/Toast';
+import { haptic } from '../lib/telegram';
 import SecretLinkTool from './OTPage';
 import SakugaButton, { type SakugaButtonHandle } from '../components/SakugaButton';
 
@@ -202,7 +203,35 @@ export default function Tools() {
     } catch (err) { showToast(`Error: ${err instanceof Error ? err.message : 'Unknown'}`, 'error'); } finally { setLoading(false); }
   };
 
-  const copyResult = () => { navigator.clipboard.writeText(result); showToast('Copied', 'success'); };
+  const [wrap, setWrap] = useState(true);
+  const [savedId, setSavedId] = useState<string | null>(null);
+  const copyResult = async () => {
+    try { await navigator.clipboard.writeText(result); showToast('Disalin ke clipboard', 'success'); }
+    catch { showToast('Gagal menyalin', 'error'); }
+  };
+  const downloadResult = () => {
+    const blob = new Blob([result], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = `hub-${activeTool}-${new Date().toISOString().slice(0,10)}.txt`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast('File diunduh', 'success');
+  };
+  const saveResult = async () => {
+    if (savedId) {
+      try {
+        await apiFetch(`/api/notes/${savedId}`, { method: 'PUT', body: JSON.stringify({ title: `Hasil ${tool?.name || activeTool}`, content: result }) });
+        showToast('Catatan diperbarui', 'success');
+      } catch { showToast('Gagal update catatan', 'error'); }
+      return;
+    }
+    try {
+      const d = await apiFetch<{ note: { id: string } }>('/api/notes', { method: 'POST', body: JSON.stringify({ title: `Hasil ${tool?.name || activeTool}`, content: result }) });
+      setSavedId(d?.note?.id ?? null);
+      showToast('Disimpan ke catatan', 'success');
+    } catch { showToast('Gagal simpan catatan', 'error'); }
+  };
 
   if (!tools.length) return <div style={{ padding: 40, textAlign: 'center', color: 'var(--text-muted)' }}><div className="spinner" /></div>;
 
@@ -237,7 +266,7 @@ export default function Tools() {
               className={`sk-tile${activeTool === t.id ? ' on' : ''}`}
               variant="secondary"
               ariaLabel={`Buka tool ${t.name}`}
-              onClick={() => { setActiveTool(t.id); setResult(''); setInput(''); setOption(''); }}
+              onClick={() => { haptic('light'); setActiveTool(t.id); setResult(''); setInput(''); setOption(''); setSavedId(null); }}
             >
               <span className="tool-tile-icon">{t.icon}</span>
               <span className="tool-tile-text">
@@ -286,10 +315,16 @@ export default function Tools() {
         <>
           <div className="section-title">Result</div>
           <div className="card">
-            <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 10 }}>
-              <SakugaButton className="sk-mini" variant="secondary" onClick={copyResult}>Copy</SakugaButton>
+            <div className="result-toolbar">
+              <span className="result-count">{result.split('\n').length} baris · {result.length} char</span>
+              <div className="result-actions">
+                <SakugaButton className="sk-mini" variant="secondary" ariaLabel={wrap ? 'Matikan wrap' : 'Aktifkan wrap'} onClick={() => setWrap(v => !v)}>{wrap ? 'Wrap' : 'Nowrap'}</SakugaButton>
+                <SakugaButton className="sk-mini" variant="secondary" ariaLabel="Simpan hasil ke catatan" onClick={saveResult}>{savedId ? 'Update' : 'Save'}</SakugaButton>
+                <SakugaButton className="sk-mini" variant="secondary" ariaLabel="Unduh hasil" onClick={downloadResult}>File</SakugaButton>
+                <SakugaButton className="sk-mini" ariaLabel="Salin hasil" onClick={copyResult}>Copy</SakugaButton>
+              </div>
             </div>
-            <div className="result-area">{result}</div>
+            <div className={`result-area${wrap ? '' : ' nowrap'}`}>{result}</div>
           </div>
         </>
       )}

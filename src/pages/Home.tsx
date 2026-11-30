@@ -1,8 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { APP_NAME, APP_VERSION, embedServices } from '../config';
 import { SkeletonStats } from '../components/Skeleton';
 import { apiFetch } from '../lib/api';
-import { openExternal } from '../lib/telegram';
+import { openExternal, haptic } from '../lib/telegram';
 import SakugaButton from '../components/SakugaButton';
 import SakugaToggle from '../components/SakugaToggle';
 
@@ -53,21 +53,66 @@ export default function Home() {
   const [accessLoading, setAccessLoading] = useState(true);
   const [syncedAt, setSyncedAt] = useState<Date | null>(null);
 
+  const [statsError, setStatsError] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const [pullY, setPullY] = useState(0);
+
+  const check = useCallback(async () => {
+    try {
+      const res = await fetch('/api/health', { signal: AbortSignal.timeout(4000) });
+      if (res.ok) {
+        setStatus('online');
+        setSyncedAt(new Date());
+        try {
+          const r = await fetch('/api/system', { signal: AbortSignal.timeout(6000) });
+          if (r.ok) { setStats(await r.json()); setStatsError(false); }
+          else setStatsError(true);
+        } catch { setStatsError(true); }
+      } else setStatus('offline');
+    } catch { setStatus('offline'); } finally { setReady(true); }
+  }, []);
+
   useEffect(() => {
-    const check = async () => {
-      try {
-        const res = await fetch('/api/health', { signal: AbortSignal.timeout(3000) });
-        if (res.ok) {
-          setStatus('online');
-          setSyncedAt(new Date());
-          try { const r = await fetch('/api/system', { signal: AbortSignal.timeout(5000) }); if (r.ok) setStats(await r.json()); } catch {}
-        } else setStatus('offline');
-      } catch { setStatus('offline'); } finally { setReady(true); }
-    };
     check();
     const iv = setInterval(check, 30000);
     return () => clearInterval(iv);
+  }, [check]);
+
+  // ── pull to refresh (stats + access settings) ────────────────────────────
+  const reloadAccess = useCallback(async () => {
+    try {
+      const s = await apiFetch<{ miniapp_only: MiniappOnly | boolean }>('/api/settings');
+      const mo = s.miniapp_only;
+      if (typeof mo === 'object' && mo !== null) setAccess({ hub: !!mo.hub, mail: !!mo.mail, router: !!mo.router, shot: !!mo.shot, nwc: !!mo.nwc, worksta: !!mo.worksta });
+      else { const v = !!mo; setAccess({ hub: v, mail: v, router: v, shot: v, nwc: v, worksta: v }); }
+    } catch {}
   }, []);
+
+  const doRefresh = useCallback(async () => {
+    setRefreshing(true);
+    try { await Promise.all([check(), reloadAccess()]); } finally {
+      setRefreshing(false);
+      setPullY(0);
+      haptic('light');
+    }
+  }, [check, reloadAccess]);
+
+  const touchStart = useRef<number | null>(null);
+  const onTouchStart = (e: React.TouchEvent) => {
+    const sc = (e.currentTarget as HTMLElement).closest('.app-content') as HTMLElement | null;
+    if (sc && sc.scrollTop <= 0) touchStart.current = e.touches[0].clientY;
+    else touchStart.current = null;
+  };
+  const onTouchMove = (e: React.TouchEvent) => {
+    if (touchStart.current === null || refreshing) return;
+    const dy = e.touches[0].clientY - touchStart.current;
+    if (dy > 0) setPullY(Math.min(84, dy * 0.45));
+  };
+  const onTouchEnd = () => {
+    if (touchStart.current !== null && pullY > 46) doRefresh();
+    else setPullY(0);
+    touchStart.current = null;
+  };
 
   useEffect(() => { const t = setInterval(() => setNow(new Date()), 60000); return () => clearInterval(t); }, []);
 
@@ -114,7 +159,12 @@ export default function Home() {
   const daysColor = daysLeft <= 30 ? 'var(--ios-red)' : daysLeft <= 90 ? 'var(--ios-yellow)' : 'var(--ios-green)';
 
   return (
-    <div className="bento" style={{ animation: 'spring-in 0.35s ease' }}>
+    <div className="bento" style={{ animation: 'spring-in 0.35s ease', transform: pullY ? `translateY(${pullY * 0.5}px)` : undefined, transition: touchStart.current === null ? 'transform 220ms ease' : undefined }}
+      onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}>
+      <div className={`pull-ind${refreshing ? ' spin' : ''}`} style={{ height: pullY, opacity: pullY > 4 || refreshing ? 1 : 0 }}>
+        <span className="pull-spinner" />
+        <span className="pull-txt">{refreshing ? 'memuat…' : pullY > 46 ? 'lepas untuk segarkan' : 'tarik ke bawah'}</span>
+      </div>
       <div className="tile tile-hero">
         <div className="hero-top">
           <div>
@@ -180,7 +230,16 @@ export default function Home() {
 
       <div className="tile tile-system">
         <div className="tile-title">System</div>
-        {stats ? (
+        {statsError && stats && (
+          <div className="tile-error">Statistik gagal disegarkan — data terakhir <button onClick={doRefresh}>coba lagi</button></div>
+        )}
+        {!stats && statsError ? (
+          <div className="empty-inline">
+            <strong>Metrik tidak tersedia</strong>
+            <span>Server tidak merespons dalam 6 detik.</span>
+            <button className="link-btn" onClick={doRefresh}>Coba lagi</button>
+          </div>
+        ) : stats ? (
           <div className="metric-list">
             <Bar label="CPU" value={`${stats.cpu.usage}%`} pct={cpuPct} color="var(--m-accent)" />
             <Bar label="Memory" value={`${fmtBytes(stats.memory.used)} / ${fmtBytes(stats.memory.total)}`} pct={memPct} color="var(--m-violet)" />

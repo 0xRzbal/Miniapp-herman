@@ -189,6 +189,7 @@ export default function Notes() {
   const searchRef = useRef<HTMLInputElement | null>(null);
   const bodyRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const pressTimer = useRef<number | null>(null);
+  const [stuck, setStuck] = useState(false);
 
   // press "/" to jump into search
   useEffect(() => {
@@ -273,6 +274,17 @@ export default function Notes() {
   }, []);
 
   useEffect(() => { load(); }, [load]);
+
+  // shadow the sticky filter bar once it pins to the top
+  useEffect(() => {
+    const sc = document.querySelector('.app-content') as HTMLElement | null;
+    const bar = document.querySelector('.notes-filterbar') as HTMLElement | null;
+    if (!sc || !bar) return;
+    const onScroll = () => setStuck(sc.scrollTop > bar.offsetTop - 24);
+    sc.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => sc.removeEventListener('scroll', onScroll);
+  }, [loading, notes.length]);
 
   const DRAFT_KEY = 'hub-note-draft';
 
@@ -494,6 +506,7 @@ export default function Notes() {
       )}
 
       {!loading && notes.length > 0 && (
+        <div className={`notes-filterbar${stuck ? ' stuck' : ''}`}>
         <div className="search-wrap">
           <span className="search-icon">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
@@ -513,16 +526,14 @@ export default function Notes() {
             </button>
           )}
         </div>
-      )}
 
-      {!loading && notes.length > 0 && (
         <div className="cat-bar" role="tablist" aria-label="Kategori catatan">
           {pinnedCount > 0 && (
             <SakugaButton
               className={`sk-chip${pinnedOnly ? ' on' : ''}`}
               variant="secondary"
               ariaLabel="Filter catatan disematkan"
-              onClick={() => setPinnedOnly(v => !v)}
+              onClick={() => { haptic('light'); setPinnedOnly(v => !v); }}
             >
               <svg width="11" height="11" viewBox="0 0 24 24" fill={pinnedOnly ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M12 17v5" /><path d="M9 10.5V4h6v6.5l2 3.5H7l2-3.5z" />
@@ -541,13 +552,14 @@ export default function Notes() {
                 className={`sk-chip cat-${id}${cat === id ? ' on' : ''}`}
                 variant="secondary"
                 ariaLabel={`Filter kategori ${label}`}
-                onClick={() => setCat(id)}
+                onClick={() => { haptic('light'); setCat(id); }}
               >
                 {label}
                 <span className="cat-chip-count">{count}</span>
               </SakugaButton>
             );
           })}
+        </div>
         </div>
       )}
 
