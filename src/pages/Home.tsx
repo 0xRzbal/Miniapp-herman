@@ -97,8 +97,8 @@ export default function Home() {
     );
   }
 
-  const hours = now.getHours();
-  const greeting = hours < 4 ? 'Selamat malam' : hours < 11 ? 'Selamat pagi' : hours < 15 ? 'Selamat siang' : hours < 19 ? 'Selamat sore' : 'Selamat malam';
+  const wibHour = parseInt(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jakarta', hour: 'numeric', hour12: false }).format(now), 10);
+  const greeting = wibHour < 4 ? 'Selamat malam' : wibHour < 11 ? 'Selamat pagi' : wibHour < 15 ? 'Selamat siang' : wibHour < 19 ? 'Selamat sore' : 'Selamat malam';
   const cpuPct = stats ? parseFloat(stats.cpu.usage) : 0;
   const memPct = stats ? parseFloat(stats.memory.pct) : 0;
   const diskPct = stats ? parseFloat(stats.disk.pct) : 0;
@@ -117,8 +117,8 @@ export default function Home() {
           </div>
           <div className="hero-right">
             <div className="hero-clock">
-              <strong>{now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</strong>
-              <span>{now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short' })}</span>
+              <strong>{now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })}</strong>
+              <span>{now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short', timeZone: 'Asia/Jakarta' })}</span>
             </div>
           </div>
         </div>
@@ -195,7 +195,7 @@ export default function Home() {
           <div className="mini-stat"><span>Uptime</span><strong>{stats ? fmtUptime(stats.uptime) : '…'}</strong></div>
           <div className="mini-stat">
             <span>API</span>
-            <strong className="stat-live" title={syncedAt ? `Synced ${syncedAt.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}` : 'Waiting for first sync'}>
+            <strong className="stat-live" title={syncedAt ? `Synced ${syncedAt.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })}` : 'Waiting for first sync'}>
               <i className={`live-dot ${status === 'online' ? 'on' : status === 'offline' ? 'off' : ''}`} />
               {status === 'online' ? 'OK' : status === 'checking' ? '…' : 'DOWN'}
             </strong>

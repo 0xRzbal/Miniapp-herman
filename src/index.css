@@ -5,6 +5,7 @@
   --color-brand-500: #e56a4a;
   --color-brand-600: #cc5236;
   --color-primary: var(--color-brand-500);
+  --color-accent-text: var(--color-brand-300);
   --color-primary-hover: var(--color-brand-600);
   --color-bg: #1a1a1a;
   --color-bg-alt: #1f1f1e;

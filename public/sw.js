@@ -1,4 +1,4 @@
-const CACHE = 'rzbal-hub-v5';
+const CACHE = 'rzbal-hub-v6';
 const SHELL = ['/offline.html'];
 
 self.addEventListener('install', (e) => {

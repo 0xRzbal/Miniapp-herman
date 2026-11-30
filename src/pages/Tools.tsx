@@ -66,7 +66,7 @@ function PairLinesTool({ onResult }: { onResult: (r: string) => void }) {
           Strip spaces
         </label>
       </div>
-      <textarea className="textarea" placeholder="Paste entries separated by 2+ blank lines..." value={input} onChange={e => setInput(e.target.value)} />
+      <textarea className="textarea" aria-label="Input tool" placeholder="Paste entries separated by 2+ blank lines..." value={input} onChange={e => setInput(e.target.value)} />
       <div style={{ marginTop: 12, display: 'flex', gap: 8 }}>
         <button className="btn btn-primary" onClick={parse} style={{ flex: 1 }}>Parse</button>
         <button className="btn" onClick={() => { setInput(''); setParsed(null); setSelectedCols(new Set()); }}>Clear</button>
@@ -133,7 +133,7 @@ function ExtractFieldsTool({ onResult }: { onResult: (r: string) => void }) {
 
   return (
     <>
-      <textarea className="textarea" placeholder="Paste text here..." value={input} onChange={e => setInput(e.target.value)} />
+      <textarea className="textarea" aria-label="Input tool" placeholder="Paste text here..." value={input} onChange={e => setInput(e.target.value)} />
       <div style={{ marginTop: 12, display: 'flex', gap: 8 }}>
         <button className="btn btn-primary" onClick={split} style={{ flex: 1 }}>Split</button>
         <button className="btn" onClick={() => { setInput(''); setFields([]); setSelected(new Set()); }}>Clear</button>
@@ -228,7 +228,7 @@ export default function Tools() {
             </svg>
           </span>
           <input
-            className="search-input"
+            className="search-input" aria-label="Cari tool"
             placeholder="Cari tool..."
             value={toolQuery}
             onChange={e => setToolQuery(e.target.value)}
@@ -280,7 +280,7 @@ export default function Tools() {
                 {tool.options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
               </select>
             )}
-            <textarea className="textarea" placeholder={tool?.placeholder} value={input} onChange={e => setInput(e.target.value)} />
+            <textarea className="textarea" aria-label="Input tool" placeholder={tool?.placeholder} value={input} onChange={e => setInput(e.target.value)} />
             <div style={{ marginTop: 12, display: 'flex', gap: 8 }}>
               <button className="btn btn-primary" onClick={runTool} disabled={loading} style={{ flex: 1 }}>
                 {loading && <span className="spinner" />}{loading ? 'Running...' : 'Run'}
