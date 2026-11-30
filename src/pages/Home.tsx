@@ -128,6 +128,14 @@ export default function Home() {
             </div>
           </div>
         </div>
+        {stats && (
+          <div className="hero-chips">
+            <span className="hero-chip"><i className="hc-dot" style={{ background: 'var(--m-blue)' }} />UP {fmtUptime(stats.uptime)}</span>
+            <span className="hero-chip"><i className="hc-dot" style={{ background: status === 'online' ? 'var(--color-success, #4ade80)' : 'var(--m-danger)' }} />API {status === 'online' ? 'OK' : status === 'checking' ? '…' : 'DOWN'}</span>
+            <span className="hero-chip"><i className="hc-dot" style={{ background: 'var(--m-amber)' }} />LOAD {stats.load ? stats.load[0].toFixed(2) : '…'}</span>
+            <span className="hero-chip"><i className="hc-dot" style={{ background: 'var(--m-accent)' }} />{stats.cpu.usage}% CPU</span>
+          </div>
+        )}
       </div>
 
       <div className="tile tile-server">
@@ -217,7 +225,7 @@ export default function Home() {
         ]).map(svc => (
           <div key={svc.key} className="ac-row">
             <div className="ac-text">
-              <div className="ac-label">{svc.label}</div>
+              <div className="ac-label"><span className="ac-idx">01</span>{svc.label}</div>
               <div className="ac-desc">{svc.desc}</div>
               <SakugaButton className="ac-link-sakuga" ariaLabel={`Buka ${svc.url} di browser`}
                 onClick={() => openExternal(`https://${svc.url}`)}>{svc.url}</SakugaButton>
@@ -245,7 +253,7 @@ export default function Home() {
               onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } }}
             >
               <div className="ac-text">
-                <div className="ac-label">{svc.name}</div>
+                <div className="ac-label"><span className="ac-idx">{String(2 + embedServices.indexOf(svc)).padStart(2, '0')}</span>{svc.name}</div>
                 <div className="ac-desc">{svc.desc}</div>
                 <SakugaButton className="ac-link-sakuga" ariaLabel={`Buka ${svc.name} di browser`}
                   onClick={(e) => { e.stopPropagation(); openExternal(`${svc.url}${svc.entryPath}`); }}>{svc.url.replace('https://','')}{svc.entryPath}</SakugaButton>
@@ -262,6 +270,8 @@ export default function Home() {
           );
         })}
       </div>
+
+      <div className="hub-foot">rzbal hub · v{APP_VERSION} · asia/jakarta <span className="hub-blink">▮</span></div>
     </div>
   );
 }
