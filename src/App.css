@@ -359,12 +359,11 @@
 @media (min-width: 900px) {
   .app {
     flex-direction: row;
-    max-width: 1340px;
+    width: 100%;
+    max-width: none;
     height: 100vh;
-    min-height: 620px;
-    border-left: 1px solid var(--border-subtle);
-    border-right: 1px solid var(--border-subtle);
-    box-shadow: 0 0 60px rgba(0, 0, 0, 0.35);
+    height: 100dvh;
+    min-height: 0;
   }
 
   /* Sidebar */
@@ -422,8 +421,8 @@
 
   .app-content {
     padding: 30px 40px 40px;
-    max-width: 1020px;
-    margin: 0 auto;
+    max-width: none;
+    margin: 0;
     width: 100%;
   }
 
@@ -1248,3 +1247,14 @@ mark.hl { background: rgba(229, 106, 74, 0.22); color: inherit; border-radius: 3
 @media (min-width: 900px) {
   .apps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+
+/* ---------- Full-bleed embeds (desktop full screen) ---------- */
+/* Desktop full-screen embed: the scroll container becomes a flex column and
+   the iframe fills it edge-to-edge (no gutter, no card chrome, no scroll).
+   height:auto !important neutralizes the inline height EmbedBox measures,
+   which was sized for the padded mobile layout. */
+.app-content.app-content-embed { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
+.app-content-embed .page-transition { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.app-content-embed .embed-page { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.app-content-embed .embed-box { flex: 1; min-height: 0; height: auto !important; border: 0; border-radius: 0; background: var(--color-bg); }

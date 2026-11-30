@@ -20,7 +20,7 @@ export function useEmbedHeight() {
         }
       }
       const top = el.getBoundingClientRect().top;
-      const nav = window.matchMedia('(min-width: 900px)').matches ? 28 : 78;
+      const nav = window.matchMedia('(min-width: 900px)').matches ? 0 : 78;
       setBoxH(Math.max(360, Math.round(window.innerHeight - top - nav)));
     };
     calc();

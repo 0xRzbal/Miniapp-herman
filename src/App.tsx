@@ -216,7 +216,7 @@ export default function App() {
           </div>
         )}
 
-        <main className="app-content" ref={scrollRef}>
+        <main className={`app-content${activeTab.startsWith('embed-') ? ' app-content-embed' : ''}`} ref={scrollRef}>
           <h1 className="sr-only">rzbal Hub</h1>
           <ErrorBoundary>
             <Suspense fallback={<LoadingFallback />}>
