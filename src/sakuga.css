@@ -6,16 +6,16 @@
 :root {
   --sk-card: #242120;
   --sk-ink: #ededed;
-  --sk-dim: #a8b0ba;
+  --sk-dim: #b8ada5;
   --sk-soft: #6d3f38;
   --sk-pri: #e56a4a;
   --sk-pri-ink: #1a1a1a;
-  --sk-acc: #ee8d6a;
+  --sk-acc: #f59e6b;
   --sk-track: #383331;
   --sk-on-pri: #1a1a1a;
-  --sk-tick: #ee8d6a;
+  --sk-tick: #f59e6b;
   --sk-fill: var(--sk-acc);
-  --sk-r: 12px;
+  --sk-r: 9px;
   --sk-bw: 2.6px;
   --sk-sh: 4px 5px 0 var(--sk-soft);
   --sk-btn-sh: var(--sk-sh);
@@ -31,8 +31,8 @@
   --sk-btn-fg-inv: #1a1a1a;
   /* secondary: charcoal face, muted line */
   --sk-btn-bg-alt: #2d2927;
-  --sk-btn-fg-alt: #f0ebe6;
-  --sk-alt-line: #574d47;
+  --sk-btn-fg-alt: #ededed;
+  --sk-alt-line: #d9d0c7;
 }
 
 @font-face {
@@ -85,7 +85,7 @@ sakuga-button.sk-icon {
 sakuga-button.sk-icon.on {
   --sk-btn-bg-alt: rgba(229, 106, 74, 0.2);
   --sk-btn-fg-alt: #ee8d6a;
-  --sk-alt-line: rgba(229, 106, 74, 0.6);
+  --sk-alt-line: rgba(238, 141, 106, 0.6);
 }
 
 /* chip: pill face for filter rows */
@@ -93,13 +93,13 @@ sakuga-button.sk-chip {
   --sk-btn-pad: 4px 11px;
   --sk-btn-fs: 11.5px;
   --sk-btn-sh: 2px 2px 0 var(--sk-soft);
-  --sk-r: 999px;
+  --sk-r: 7px;
   --sk-bw: 2px;
 }
 sakuga-button.sk-chip.on {
   --sk-btn-bg-alt: rgba(229, 106, 74, 0.18);
   --sk-btn-fg-alt: #ee8d6a;
-  --sk-alt-line: rgba(229, 106, 74, 0.55);
+  --sk-alt-line: rgba(238, 141, 106, 0.55);
   --sk-btn-sh: 2px 2px 0 rgba(229, 106, 74, 0.28);
 }
 
@@ -109,7 +109,7 @@ sakuga-button.sk-danger {
   --sk-btn-fg: #1a1a1a;
   --sk-btn-bg-alt: #3a2020;
   --sk-btn-fg-alt: #ff9d9d;
-  --sk-alt-line: #71322f;
+  --sk-alt-line: #6e2a3a;
   --sk-soft: #5c2b28;
   --sk-btn-bg-inv: #f4ede4;
   --sk-btn-fg-inv: #1a1a1a;
@@ -135,7 +135,7 @@ sakuga-button.sk-tile {
   --sk-btn-pad: 10px 14px;
   --sk-btn-fs: 13px;
   --sk-btn-sh: 3px 4px 0 var(--sk-soft);
-  --sk-r: 12px;
+  --sk-r: 9px;
 }
 sakuga-button.sk-tile::part(button) {
   display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
@@ -148,7 +148,7 @@ sakuga-button.sk-app {
   width: 100%;
   --sk-btn-pad: 0;
   --sk-btn-fs: 13px;
-  --sk-r: 14px;
+  --sk-r: 10px;
   --sk-btn-sh: 3px 4px 0 var(--sk-soft);
 }
 sakuga-button.sk-app::part(button) {
