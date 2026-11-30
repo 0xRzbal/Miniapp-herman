@@ -598,7 +598,7 @@ export default function Notes() {
             return (
               <div
                 key={n.id}
-                className={`card note-card${selectMode ? ' selectable' : ''}${selected.has(n.id) ? ' selected' : ''}`}
+                className={`card note-card cat-${catOf(n)}${selectMode ? ' selectable' : ''}${selected.has(n.id) ? ' selected' : ''}`}
                 style={{ marginBottom: 0 }}
                 onClick={selectMode ? () => toggleSelect(n.id) : undefined}
                 onPointerDown={selectMode ? undefined : () => startPress(n.id)}

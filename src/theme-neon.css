@@ -765,3 +765,44 @@ html, body, #root, .app, .app-main, .app-content { overflow-x: clip; }
 .acl-toggle sakuga-toggle[checked] {
   filter: hue-rotate(132deg) saturate(1.4) brightness(1.04);
 }
+
+/* ── Maximal warna: rail kategori di kartu catatan ── */
+.note-card { position: relative; }
+.note-card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 10px; bottom: 10px;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--m-line);
+  opacity: 0.55;
+  pointer-events: none;
+}
+.note-card.cat-project::before { background: var(--m-violet);     box-shadow: 0 0 6px rgba(185, 140, 245, 0.4); opacity: 1; }
+.note-card.cat-bounty::before  { background: var(--m-rose);       box-shadow: 0 0 6px rgba(229, 72, 77, 0.4);   opacity: 1; }
+.note-card.cat-farm::before    { background: var(--m-amber);      box-shadow: 0 0 6px rgba(242, 176, 61, 0.4);  opacity: 1; }
+.note-card.cat-infra::before   { background: var(--m-blue);       box-shadow: 0 0 6px rgba(111, 179, 242, 0.4); opacity: 1; }
+.note-card.cat-other::before   { background: var(--m-accent-soft); box-shadow: 0 0 6px rgba(238, 141, 106, 0.4); opacity: 1; }
+
+/* ── Tools & Apps: ikon tiap tile punya hue sendiri (siklus) ── */
+.tools-grid sakuga-button:nth-child(5n+1) .tool-tile-icon,
+.apps-grid  sakuga-button:nth-child(5n+1) .app-tile-icon  { color: var(--m-accent) !important; }
+.tools-grid sakuga-button:nth-child(5n+2) .tool-tile-icon,
+.apps-grid  sakuga-button:nth-child(5n+2) .app-tile-icon  { color: var(--m-violet) !important; }
+.tools-grid sakuga-button:nth-child(5n+3) .tool-tile-icon,
+.apps-grid  sakuga-button:nth-child(5n+3) .app-tile-icon  { color: var(--m-amber) !important; }
+.tools-grid sakuga-button:nth-child(5n+4) .tool-tile-icon,
+.apps-grid  sakuga-button:nth-child(5n+4) .app-tile-icon  { color: var(--m-blue) !important; }
+.tools-grid sakuga-button:nth-child(5n+5) .tool-tile-icon,
+.apps-grid  sakuga-button:nth-child(5n+5) .app-tile-icon  { color: var(--m-rose) !important; }
+.tool-tile-icon { text-shadow: 0 0 10px currentColor; }
+.tools-grid sakuga-button:nth-child(5n+1) .tool-tile-icon svg,
+.apps-grid  sakuga-button:nth-child(5n+1) .app-tile-icon svg { color: var(--m-accent) !important; }
+.tools-grid sakuga-button:nth-child(5n+2) .tool-tile-icon svg,
+.apps-grid  sakuga-button:nth-child(5n+2) .app-tile-icon svg { color: var(--m-violet) !important; }
+.tools-grid sakuga-button:nth-child(5n+3) .tool-tile-icon svg,
+.apps-grid  sakuga-button:nth-child(5n+3) .app-tile-icon svg { color: var(--m-amber) !important; }
+.tools-grid sakuga-button:nth-child(5n+4) .tool-tile-icon svg,
+.apps-grid  sakuga-button:nth-child(5n+4) .app-tile-icon svg { color: var(--m-blue) !important; }
+.tools-grid sakuga-button:nth-child(5n+5) .tool-tile-icon svg,
+.apps-grid  sakuga-button:nth-child(5n+5) .app-tile-icon svg { color: var(--m-rose) !important; }
