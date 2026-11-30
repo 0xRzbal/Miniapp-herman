@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { APP_NAME, APP_VERSION, embedServices } from '../config';
 import { SkeletonStats } from '../components/Skeleton';
 import { apiFetch } from '../lib/api';
+import { openExternal } from '../lib/telegram';
 
 interface MiniappOnly { hub: boolean; mail: boolean; router: boolean; shot: boolean; nwc: boolean; worksta: boolean; }
 
@@ -207,13 +208,14 @@ export default function Home() {
       <div className="tile tile-access">
         <div className="tile-title">Access Control<span>v{APP_VERSION}</span></div>
         {([
-          { key: 'hub' as const, label: 'Telegram Only', desc: 'Hub refuses external browser access', url: 'miniapp-herman-bot.rzbal.xyz', href: 'https://miniapp-herman-bot.rzbal.xyz' },
+          { key: 'hub' as const, label: 'Telegram Only', desc: 'Hub refuses external browser access', url: 'miniapp-herman-bot.rzbal.xyz' },
         ]).map(svc => (
           <div key={svc.key} className="ac-row">
             <div className="ac-text">
               <div className="ac-label">{svc.label}</div>
               <div className="ac-desc">{svc.desc}</div>
-              <a className="ac-link" href={svc.href} target="_blank" rel="noopener noreferrer">{svc.url}</a>
+              <button type="button" className="ac-link" aria-label={`Buka ${svc.url} di browser`}
+                onClick={() => openExternal(`https://${svc.url}`)}>{svc.url}</button>
             </div>
             <button
               className={`toggle ${access[svc.key] ? 'active' : ''}`}
@@ -238,7 +240,8 @@ export default function Home() {
               <div className="ac-text">
                 <div className="ac-label">{svc.name}</div>
                 <div className="ac-desc">{svc.desc}</div>
-                <span className="ac-link">{svc.url.replace('https://','')}{svc.entryPath}</span>
+                <button type="button" className="ac-link" aria-label={`Buka ${svc.name} di browser`}
+                  onClick={(e) => { e.stopPropagation(); openExternal(`${svc.url}${svc.entryPath}`); }}>{svc.url.replace('https://','')}{svc.entryPath}</button>
               </div>
               <button
                 className={`toggle ${access[svc.id as keyof MiniappOnly] ? 'active' : ''}`}

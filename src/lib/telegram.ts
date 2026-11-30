@@ -30,3 +30,12 @@ export function bindBackButton(onBack: () => void): () => void {
     return () => {};
   }
 }
+
+/** Open a URL outside the Mini App (Telegram external browser; window.open fallback). */
+export function openExternal(url: string) {
+  try {
+    const t = tg();
+    if (t?.openLink) { t.openLink(url); return; }
+  } catch {}
+  try { window.open(url, '_blank', 'noopener,noreferrer'); } catch {}
+}
