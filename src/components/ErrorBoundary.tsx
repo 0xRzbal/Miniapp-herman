@@ -1,5 +1,6 @@
 import { Component } from 'react';
 import type { ReactNode } from 'react';
+import SakugaButton from './SakugaButton';
 
 interface Props {
   children: ReactNode;
@@ -41,21 +42,13 @@ export default class ErrorBoundary extends Component<Props, State> {
           <p style={{ fontSize: 14, marginBottom: 16 }}>
             {this.state.error?.message || 'An unexpected error occurred'}
           </p>
-          <button
+          <SakugaButton
+            ariaLabel="Muat ulang halaman"
             onClick={() => {
               this.setState({ hasError: false, error: null });
               window.location.reload();
             }}
-            style={{
-              padding: '10px 20px',
-              borderRadius: 8,
-              background: 'var(--accent)',
-              color: 'white',
-              border: 'none',
-              cursor: 'pointer',
-              fontSize: 14,
-            }}
-          >Reload Page</button>
+          >            Reload Page</SakugaButton>
         </div>
       );
     }

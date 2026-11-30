@@ -14,14 +14,6 @@ const LOCAL_TOOLS: Tool[] = [
 
 const CHK_ON = { width: 18, height: 18, borderRadius: 4, border: '2px solid rgba(255,255,255,.4)', background: 'var(--text)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, fontWeight: 800, color: 'var(--bg)', flexShrink: 0 } as const;
 const CHK_OFF = { width: 18, height: 18, borderRadius: 4, border: '2px solid var(--border)', background: 'transparent', flexShrink: 0 } as const;
-const FIELD_BTN = (on: boolean) => ({
-  display: 'flex' as const, alignItems: 'center' as const, gap: 10, padding: '8px 12px', borderRadius: 8,
-  border: `1.5px solid ${on ? 'rgba(255,255,255,.25)' : 'var(--border)'}`,
-  background: on ? 'var(--color-surface-2)' : 'transparent',
-  color: 'var(--text)', fontSize: 13, fontFamily: "'SF Mono', 'Fira Code', monospace",
-  cursor: 'pointer' as const, textAlign: 'left' as const, width: '100%' as const, transition: 'all 0.15s',
-});
-
 function PairLinesTool({ onResult }: { onResult: (r: string) => void }) {
   const [input, setInput] = useState('');
   const [delimiter, setDelimiter] = useState('|');
@@ -77,18 +69,18 @@ function PairLinesTool({ onResult }: { onResult: (r: string) => void }) {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0' }}>
             <span className="list-item-label">{parsed.entries.length} entries &times; {parsed.maxCols} cols</span>
             <div style={{ display: 'flex', gap: 6 }}>
-              <button className="btn btn-sm btn-ghost" onClick={() => setSelectedCols(new Set(Array.from({ length: parsed.maxCols }, (_, i) => i)))}>All</button>
-              <button className="btn btn-sm btn-ghost" onClick={() => setSelectedCols(new Set())}>None</button>
+              <SakugaButton className="sk-mini" variant="secondary" onClick={() => setSelectedCols(new Set(Array.from({ length: parsed.maxCols }, (_, i) => i)))}>All</SakugaButton>
+              <SakugaButton className="sk-mini" variant="secondary" onClick={() => setSelectedCols(new Set())}>None</SakugaButton>
             </div>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
             {colSummaries.map(({ col, values }) => (
-              <button key={col} onClick={() => toggleCol(col)} style={FIELD_BTN(selectedCols.has(col))}>
+              <SakugaButton key={col} className={`sk-row${selectedCols.has(col) ? ' on' : ''}`} variant="secondary" onClick={() => toggleCol(col)}>
                 <span style={selectedCols.has(col) ? CHK_ON : CHK_OFF}>{selectedCols.has(col) ? '\u2713' : ''}</span>
                 <span style={{ color: 'var(--text-muted)', fontSize: 11, minWidth: 20 }}>Col {col + 1}</span>
                 <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1 }}>{values.slice(0, 3).join(', ')}{values.length > 3 ? '...' : ''}</span>
                 <span style={{ color: 'var(--text-muted)', fontSize: 10, marginLeft: 4 }}>({values.length})</span>
-              </button>
+              </SakugaButton>
             ))}
           </div>
           <SakugaButton style={{ width: '100%', marginTop: 12 }} onClick={extractCols} disabled={!selectedCols.size}>
@@ -144,19 +136,13 @@ function ExtractFieldsTool({ onResult }: { onResult: (r: string) => void }) {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0' }}>
             <span className="list-item-label">{fields.length} fields</span>
             <div style={{ display: 'flex', gap: 6 }}>
-              <button className="btn btn-sm btn-ghost" onClick={() => setSelected(new Set(fields.map((_, i) => i)))}>All</button>
-              <button className="btn btn-sm btn-ghost" onClick={() => setSelected(new Set())}>None</button>
+              <SakugaButton className="sk-mini" variant="secondary" onClick={() => setSelected(new Set(fields.map((_, i) => i)))}>All</SakugaButton>
+              <SakugaButton className="sk-mini" variant="secondary" onClick={() => setSelected(new Set())}>None</SakugaButton>
             </div>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
             {fields.map((f, i) => (
-              <button key={i} onClick={() => toggle(i)} style={{
-                display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', borderRadius: 8,
-                border: `1.5px solid ${selected.has(i) ? 'rgba(255,255,255,.25)' : 'var(--border)'}`,
-                background: selected.has(i) ? 'var(--color-surface-2)' : 'transparent',
-                color: 'var(--text)', fontSize: 13, fontFamily: "'SF Mono', 'Fira Code', monospace",
-                cursor: 'pointer', textAlign: 'left', width: '100%', transition: 'all 0.15s',
-              }}>
+              <SakugaButton key={i} className={`sk-row${selected.has(i) ? ' on' : ''}`} variant="secondary" onClick={() => toggle(i)}>
                 <span style={{
                   width: 18, height: 18, borderRadius: 4,
                   border: `2px solid ${selected.has(i) ? 'rgba(255,255,255,.4)' : 'var(--border)'}`,
@@ -167,7 +153,7 @@ function ExtractFieldsTool({ onResult }: { onResult: (r: string) => void }) {
                 }}>{selected.has(i) ? '\u2713' : ''}</span>
                 <span style={{ color: 'var(--text-muted)', fontSize: 11, minWidth: 20 }}>{i + 1}.</span>
                 <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{f}</span>
-              </button>
+              </SakugaButton>
             ))}
           </div>
           <SakugaButton style={{ width: '100%', marginTop: 12 }} onClick={extract} disabled={!selected.size}>
@@ -246,9 +232,11 @@ export default function Tools() {
         {tools
           .filter(t => !toolQuery.trim() || `${t.name} ${t.description}`.toLowerCase().includes(toolQuery.trim().toLowerCase()))
           .map(t => (
-            <button
+            <SakugaButton
               key={t.id}
-              className={`tool-tile${activeTool === t.id ? ' active' : ''}`}
+              className={`sk-tile${activeTool === t.id ? ' on' : ''}`}
+              variant="secondary"
+              ariaLabel={`Buka tool ${t.name}`}
               onClick={() => { setActiveTool(t.id); setResult(''); setInput(''); setOption(''); }}
             >
               <span className="tool-tile-icon">{t.icon}</span>
@@ -256,7 +244,7 @@ export default function Tools() {
                 <span className="tool-tile-name">{t.name}</span>
                 <span className="tool-tile-desc">{t.description}</span>
               </span>
-            </button>
+            </SakugaButton>
           ))}
       </div>
 
@@ -299,7 +287,7 @@ export default function Tools() {
           <div className="section-title">Result</div>
           <div className="card">
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 10 }}>
-              <button className="btn btn-sm btn-ghost" onClick={copyResult}>Copy</button>
+              <SakugaButton className="sk-mini" variant="secondary" onClick={copyResult}>Copy</SakugaButton>
             </div>
             <div className="result-area">{result}</div>
           </div>

@@ -60,3 +60,107 @@ sakuga-button:focus-visible {
 
 /* Before the script upgrades the tag, don't flash an unstyled ghost. */
 sakuga-button:not(:defined) { visibility: hidden; }
+
+
+/* ── Hub variants ───────────────────────────────────────────── */
+
+/* compact inline action (row buttons, All/None, Copy, bulk bar) */
+sakuga-button.sk-mini {
+  --sk-btn-pad: 5px 12px;
+  --sk-btn-fs: 11.5px;
+  --sk-btn-sh: 2px 3px 0 var(--sk-soft);
+  --sk-r: 9px;
+  --sk-bw: 2px;
+}
+
+/* square icon-only button (note pin / edit / delete) */
+sakuga-button.sk-icon {
+  --sk-btn-pad: 6px;
+  --sk-btn-fs: 11px;
+  --sk-btn-sh: 2px 2px 0 var(--sk-soft);
+  --sk-r: 8px;
+  --sk-bw: 2px;
+  vertical-align: middle;
+}
+sakuga-button.sk-icon.on {
+  --sk-btn-bg-alt: rgba(229, 106, 74, 0.2);
+  --sk-btn-fg-alt: #ee8d6a;
+  --sk-alt-line: rgba(229, 106, 74, 0.6);
+}
+
+/* chip: pill face for filter rows */
+sakuga-button.sk-chip {
+  --sk-btn-pad: 4px 11px;
+  --sk-btn-fs: 11.5px;
+  --sk-btn-sh: 2px 2px 0 var(--sk-soft);
+  --sk-r: 999px;
+  --sk-bw: 2px;
+}
+sakuga-button.sk-chip.on {
+  --sk-btn-bg-alt: rgba(229, 106, 74, 0.18);
+  --sk-btn-fg-alt: #ee8d6a;
+  --sk-alt-line: rgba(229, 106, 74, 0.55);
+  --sk-btn-sh: 2px 2px 0 rgba(229, 106, 74, 0.28);
+}
+
+/* danger face (delete / destructive confirm) */
+sakuga-button.sk-danger {
+  --sk-btn-bg: #e5484d;
+  --sk-btn-fg: #1a1a1a;
+  --sk-btn-bg-alt: #3a2020;
+  --sk-btn-fg-alt: #ff9d9d;
+  --sk-alt-line: #71322f;
+  --sk-soft: #5c2b28;
+  --sk-btn-bg-inv: #f4ede4;
+  --sk-btn-fg-inv: #1a1a1a;
+}
+
+/* selectable full-width row (Tools field/column picker) */
+sakuga-button.sk-row {
+  width: 100%;
+  --sk-btn-pad: 7px 12px;
+  --sk-btn-fs: 12px;
+  --sk-btn-sh: 2px 2px 0 var(--sk-soft);
+  --sk-r: 8px;
+  --sk-bw: 2px;
+}
+sakuga-button.sk-row::part(button) {
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+  font-family: 'SF Mono', 'Fira Code', monospace; font-style: normal; font-weight: 500;
+}
+
+/* launcher tile (Apps grid + Tools picker) */
+sakuga-button.sk-tile {
+  width: 100%;
+  --sk-btn-pad: 10px 14px;
+  --sk-btn-fs: 13px;
+  --sk-btn-sh: 3px 4px 0 var(--sk-soft);
+  --sk-r: 12px;
+}
+sakuga-button.sk-tile::part(button) {
+  display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+  font-style: normal; font-weight: 400;
+}
+
+/* launcher card (Apps grid): 2-column grid like the old .app-tile */
+sakuga-button.sk-app {
+  display: block;
+  width: 100%;
+  --sk-btn-pad: 0;
+  --sk-btn-fs: 13px;
+  --sk-r: 14px;
+  --sk-btn-sh: 3px 4px 0 var(--sk-soft);
+}
+sakuga-button.sk-app::part(button) {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  grid-template-rows: auto auto auto;
+  column-gap: 12px;
+  align-items: center;
+  text-align: left;
+  padding: 14px 16px;
+  width: 100%;
+  font-family: Inter, -apple-system, 'Segoe UI', system-ui, sans-serif;
+  font-style: normal;
+  font-weight: 400;
+}

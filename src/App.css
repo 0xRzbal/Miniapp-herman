@@ -205,17 +205,20 @@
 .badge.ok { background: rgba(47, 206, 111, 0.12); color: var(--success); border-color: rgba(47, 206, 111, 0.28); }
 
 .toggle {
-  width: 51px; height: 31px; border-radius: 16px; border: none;
+  width: 51px; height: 31px; border-radius: 16px;
+  border: 2px solid var(--sk-ink, #ededed);
   background: rgba(120, 120, 128, 0.32); position: relative;
   transition: background 0.25s; flex-shrink: 0;
+  box-shadow: 2px 2px 0 var(--sk-soft, #6d3f38);
 }
 
 .toggle.active { background: var(--success); }
 
 .toggle::after {
-  content: ''; position: absolute; width: 27px; height: 27px;
-  border-radius: 50%; background: #fff; top: 2px; left: 2px;
-  transition: transform 0.25s; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+  content: ''; position: absolute; width: 23px; height: 23px;
+  border-radius: 50%; background: #fff; border: 2px solid var(--sk-ink, #ededed);
+  top: 2px; left: 2px;
+  transition: transform 0.25s; box-shadow: 1px 2px 0 rgba(0, 0, 0, 0.35);
 }
 
 .toggle.active::after { transform: translateX(20px); }
@@ -532,8 +535,9 @@
   position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
   width: 24px; height: 24px; border-radius: 50%;
   display: grid; place-items: center;
-  background: rgba(255,255,255,0.07); border: 0;
-  color: var(--text-secondary); font-size: 16px; line-height: 1;
+  background: var(--sk-card, #262626); border: 2px solid var(--sk-ink, #ededed);
+  box-shadow: 1px 2px 0 var(--sk-soft, #6d3f38);
+  color: var(--text-secondary); font-size: 14px; line-height: 1;
 }
 
 .search-clear:hover { background: rgba(255,255,255,0.13); color: var(--text); }
@@ -1132,6 +1136,20 @@ mark.hl { background: rgba(229, 106, 74, 0.22); color: inherit; border-radius: 3
 /* Pinned-only filter chip */
 .pin-chip { display: inline-flex; align-items: center; gap: 5px; }
 .pin-chip svg { flex-shrink: 0; }
+
+/* sk-app host sits in the Apps grid; ::part(button) is the card */
+sakuga-button.sk-app { --sk-btn-pad: 0; }
+sakuga-button.sk-app::part(button) {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: center;
+  text-align: left;
+  padding: 14px 16px;
+  width: 100%;
+  font-style: normal;
+  font-weight: 400;
+}
 
 /* ---------- Bulk select (notes) ---------- */
 .skel-bar { display: inline-block; border-radius: 4px; }

@@ -497,10 +497,10 @@ export default function Notes() {
       {!loading && notes.length > 0 && (
         <div className="cat-bar" role="tablist" aria-label="Kategori catatan">
           {pinnedCount > 0 && (
-            <button
-              type="button"
-              aria-pressed={pinnedOnly}
-              className={`cat-chip pin-chip${pinnedOnly ? ' active' : ''}`}
+            <SakugaButton
+              className={`sk-chip${pinnedOnly ? ' on' : ''}`}
+              variant="secondary"
+              ariaLabel="Filter catatan disematkan"
               onClick={() => setPinnedOnly(v => !v)}
             >
               <svg width="11" height="11" viewBox="0 0 24 24" fill={pinnedOnly ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -508,23 +508,23 @@ export default function Notes() {
               </svg>
               Semat
               <span className="cat-chip-count">{pinnedCount}</span>
-            </button>
+            </SakugaButton>
           )}
           {(['all', 'project', 'bounty', 'farm', 'infra', 'other'] as CatId[]).map(id => {
             const label = id === 'all' ? 'Semua' : id === 'other' ? 'Lainnya' : CAT_MATCHERS.find(m => m.id === id)!.label;
             const count = catCounts[id] || 0;
             if (id !== 'all' && count === 0) return null;
             return (
-              <button
+              <SakugaButton
                 key={id}
-                role="tab"
-                aria-selected={cat === id}
-                className={`cat-chip${cat === id ? ' active' : ''}`}
+                className={`sk-chip${cat === id ? ' on' : ''}`}
+                variant="secondary"
+                ariaLabel={`Filter kategori ${label}`}
                 onClick={() => setCat(id)}
               >
                 {label}
                 <span className="cat-chip-count">{count}</span>
-              </button>
+              </SakugaButton>
             );
           })}
         </div>
@@ -599,26 +599,26 @@ export default function Notes() {
                     {renderText(n.title || 'Tanpa judul', query)}
                   </div>
                   <div className="note-actions" style={selectMode ? { display: 'none' } : undefined}>
-                    <button
-                      className={`note-act${n.pinned ? ' on' : ''}`}
-                      aria-label={n.pinned ? 'Lepas semat' : 'Sematkan'}
-                      title={n.pinned ? 'Lepas semat' : 'Sematkan'}
+                    <SakugaButton
+                      className={`sk-icon${n.pinned ? ' on' : ''}`}
+                      variant="secondary"
+                      ariaLabel={n.pinned ? 'Lepas semat' : 'Sematkan'}
                       onClick={() => togglePin(n)}
                     >
                       <svg width="13" height="13" viewBox="0 0 24 24" fill={n.pinned ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M12 17v5" /><path d="M9 10.5V4h6v6.5l2 3.5H7l2-3.5z" />
                       </svg>
-                    </button>
-                    <button className="note-act" aria-label="Edit" title="Edit" onClick={() => startEdit(n)}>
+                    </SakugaButton>
+                    <SakugaButton className="sk-icon" variant="secondary" ariaLabel="Edit" onClick={() => startEdit(n)}>
                       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z" />
                       </svg>
-                    </button>
-                    <button className="note-act danger" aria-label="Hapus" title="Hapus" onClick={() => setConfirmId(n.id)}>
+                    </SakugaButton>
+                    <SakugaButton className="sk-icon sk-danger" variant="secondary" ariaLabel="Hapus" onClick={() => setConfirmId(n.id)}>
                       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                         <path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M19 6l-1 14H6L5 6" />
                       </svg>
-                    </button>
+                    </SakugaButton>
                   </div>
                 </div>
                 <div
@@ -629,9 +629,9 @@ export default function Notes() {
                   className={`note-body note-body-anim${expanded.has(n.id) ? '' : ' is-clamped'}`}
                 >{renderText(n.content, query)}</div>
                 {n.content.length > 220 && (
-                  <button className="note-more" onClick={() => toggleExpand(n.id)}>
+                  <SakugaButton className="sk-mini" variant="secondary" onClick={() => toggleExpand(n.id)}>
                     {expanded.has(n.id) ? 'Ringkas ▲' : 'Selengkapnya ▼'}
-                  </button>
+                  </SakugaButton>
                 )}
                 {dates.length > 0 && (
                   <div className="note-dates">
@@ -653,19 +653,19 @@ export default function Notes() {
 
       {selectMode && (
         <div className="bulk-bar">
-          <button className="bulk-link" onClick={() => setSelected(allShownSelected ? new Set() : new Set(shownIds))}>
+          <SakugaButton className="sk-mini" variant="secondary" onClick={() => setSelected(allShownSelected ? new Set() : new Set(shownIds))}>
             {allShownSelected ? 'Kosongkan' : 'Pilih semua'}
-          </button>
+          </SakugaButton>
           <span className="bulk-count">{selected.size} dipilih</span>
           <div className="bulk-acts">
-            <button className="bulk-btn" disabled={!selected.size || bulkBusy} onClick={() => bulkPin(true)}>
+            <SakugaButton className="sk-mini" disabled={!selected.size || bulkBusy} onClick={() => bulkPin(true)}>
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M12 17v5" /><path d="M9 10.5V4h6v6.5l2 3.5H7l2-3.5z" />
               </svg>
               Semat
-            </button>
-            <button className="bulk-btn" disabled={!selected.size || bulkBusy} onClick={() => bulkPin(false)}>Lepas</button>
-            <button className="bulk-btn danger" disabled={!selected.size || bulkBusy} onClick={() => setBulkConfirm(true)}>Hapus</button>
+            </SakugaButton>
+            <SakugaButton className="sk-mini" variant="secondary" disabled={!selected.size || bulkBusy} onClick={() => bulkPin(false)}>Lepas</SakugaButton>
+            <SakugaButton className="sk-mini sk-danger" variant="secondary" disabled={!selected.size || bulkBusy} onClick={() => setBulkConfirm(true)}>Hapus</SakugaButton>
           </div>
         </div>
       )}
@@ -678,9 +678,9 @@ export default function Notes() {
             <div className="confirm-sub">Catatan yang dihapus tidak bisa dikembalikan.</div>
             <div className="confirm-actions">
               <SakugaButton variant="secondary" style={{ flex: 1 }} onClick={() => setBulkConfirm(false)} disabled={bulkBusy}>Batal</SakugaButton>
-              <button className="btn btn-danger" style={{ flex: 1 }} onClick={bulkDelete} disabled={bulkBusy}>
+              <SakugaButton className="sk-danger" style={{ flex: 1 }} onClick={bulkDelete} disabled={bulkBusy}>
                 {bulkBusy ? 'Menghapus...' : 'Hapus semua'}
-              </button>
+              </SakugaButton>
             </div>
           </div>
         </div>
@@ -696,9 +696,9 @@ export default function Notes() {
             <div className="confirm-sub">Catatan yang dihapus tidak bisa dikembalikan.</div>
             <div className="confirm-actions">
               <SakugaButton variant="secondary" style={{ flex: 1 }} onClick={() => setConfirmId(null)} disabled={deleting}>Batal</SakugaButton>
-              <button className="btn btn-danger" style={{ flex: 1 }} onClick={() => remove(confirmId)} disabled={deleting}>
+              <SakugaButton className="sk-danger" style={{ flex: 1 }} onClick={() => remove(confirmId)} disabled={deleting}>
                 {deleting ? 'Menghapus...' : 'Hapus'}
-              </button>
+              </SakugaButton>
             </div>
           </div>
         </div>

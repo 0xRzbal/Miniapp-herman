@@ -7,6 +7,7 @@ import { applyTheme } from './lib/theme';
 import type { IconName } from './components/Icon';
 import Toast from './components/Toast';
 import ErrorBoundary from './components/ErrorBoundary';
+import SakugaButton from './components/SakugaButton';
 
 const Home = lazy(() => import('./pages/Home'));
 const Tools = lazy(() => import('./pages/Tools'));
@@ -22,12 +23,13 @@ function AppsPage(): React.ReactElement {
     <div style={{ animation: 'fade-in 0.3s ease' }}>
       <div className="apps-grid">
         {embedServices.map(svc => (
-          <button key={svc.id} className="app-tile" onClick={() => { window.dispatchEvent(new CustomEvent('navigate', { detail: `embed-${svc.id}` })); }}>
+          <SakugaButton key={svc.id} className="sk-app" variant="secondary" ariaLabel={`Buka ${svc.name}`}
+            onClick={() => { window.dispatchEvent(new CustomEvent('navigate', { detail: `embed-${svc.id}` })); }}>
             <span className="app-tile-icon"><Icon name={svc.icon as IconName} size={22} color="var(--accent)" /></span>
             <span className="app-tile-name">{svc.name}</span>
             <span className="app-tile-desc">{svc.desc}</span>
             <span className="app-tile-host">{svc.url.replace('https://','')}{svc.entryPath}</span>
-          </button>
+          </SakugaButton>
         ))}
       </div>
     </div>
