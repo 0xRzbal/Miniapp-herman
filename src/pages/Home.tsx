@@ -196,7 +196,7 @@ export default function Home() {
           <div className="mini-stat"><span>Uptime</span><strong>{stats ? fmtUptime(stats.uptime) : '…'}</strong></div>
           <div className="mini-stat">
             <span>API</span>
-            <strong className="stat-live" title={syncedAt ? `Synced ${syncedAt.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })}` : 'Waiting for first sync'}>
+            <strong className="stat-live" title={syncedAt ? `Sinkron ${syncedAt.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta' })}` : 'Menunggu sinkron pertama'}>
               <i className={`live-dot ${status === 'online' ? 'on' : status === 'offline' ? 'off' : ''}`} />
               {status === 'online' ? 'OK' : status === 'checking' ? '…' : 'DOWN'}
             </strong>

@@ -6,7 +6,6 @@ import { haptic, bindBackButton } from './lib/telegram';
 import { applyTheme } from './lib/theme';
 import type { IconName } from './components/Icon';
 import Toast from './components/Toast';
-import AuthModal from './components/AuthModal';
 import ErrorBoundary from './components/ErrorBoundary';
 
 const Home = lazy(() => import('./pages/Home'));
@@ -38,6 +37,7 @@ function AppsPage(): React.ReactElement {
 const staticPages: Record<string, React.LazyExoticComponent<React.FC>> = {
   home: Home, tools: Tools, notes: Notes,
   apps: lazy(() => Promise.resolve({ default: AppsPage })),
+  sakuga: lazy(() => import('./pages/Sakuga')),
 };
 
 function buildPageMap(): Record<string, React.LazyExoticComponent<React.FC>> {
@@ -69,34 +69,7 @@ function LoadingFallback() {
 
 export default function App() {
   const [activeTab, setActiveTab] = useState(getInitialTab);
-  const [user, setUser] = useState<{ id: string; username: string; role: string } | null>(null);
-  const [showAuth, setShowAuth] = useState(false);
   useEffect(() => { applyTheme(); }, []);
-
-  // Check for existing auth on mount
-  useEffect(() => {
-    const token = localStorage.getItem('auth_token');
-    const userData = localStorage.getItem('auth_user');
-    if (token && userData) {
-      try {
-        setUser(JSON.parse(userData));
-      } catch {
-        localStorage.removeItem('auth_token');
-        localStorage.removeItem('auth_user');
-      }
-    }
-  }, []);
-
-  const handleLogin = useCallback((_userData: { id: string; username: string; role: string }, _token: string) => {
-    setUser(_userData);
-    setShowAuth(false);
-  }, []);
-
-  const handleLogout = useCallback(() => {
-    localStorage.removeItem('auth_token');
-    localStorage.removeItem('auth_user');
-    setUser(null);
-  }, []);
 
   const switchTab = useCallback((id: string) => {
     haptic('light');
@@ -210,18 +183,6 @@ export default function App() {
       </nav>
 
       <div className="app-main">
-        {/* Header with user info */}
-        {user && (
-          <div className="app-header">
-            <div className="app-header-left">
-              <Icon name="settings" size={16} color="var(--text-muted)" />
-              <span className="app-header-user">{user.username}</span>
-              <span className="app-header-role">{user.role}</span>
-            </div>
-            <button className="app-header-logout" onClick={handleLogout}>Logout</button>
-          </div>
-        )}
-
         <main className={`app-content${activeTab.startsWith('embed-') ? ' app-content-embed' : ''}`} ref={scrollRef}>
           <h1 className="sr-only">rzbal Hub</h1>
           <ErrorBoundary>
@@ -233,9 +194,6 @@ export default function App() {
           </ErrorBoundary>
         </main>
       </div>
-
-      {/* Auth Modal */}
-      {showAuth && <AuthModal onLogin={handleLogin} />}
 
       <Toast />
     </div>

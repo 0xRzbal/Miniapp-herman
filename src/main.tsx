@@ -2,6 +2,7 @@ import { createRoot } from 'react-dom/client';
 import App from './App';
 import './index.css';
 import './App.css';
+import './sakuga.css';
 
 function showLanding() {
   document.getElementById('splash')?.remove();
@@ -13,8 +14,9 @@ function showLanding() {
         </div>
         <div style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#a1a1aa;background:rgba(255,255,255,.06);border:1px solid rgba(63,63,70,.5);border-radius:8px;padding:6px 14px;margin-bottom:16px">Telegram Mini App</div>
         <h1 style="font-size:22px;margin-bottom:8px">rzbal Hub</h1>
-        <p style="color:#808080;font-size:14px;line-height:1.6">This app is available exclusively inside Telegram.</p>
-        <div style="margin-top:24px;font-size:11px;color:#555">by rzbal</div>
+        <p style="color:#808080;font-size:14px;line-height:1.6">Hub ini cuma bisa dibuka dari Telegram.</p>
+        <a href="https://t.me/rzbalHermes_bot" style="display:inline-block;margin-top:20px;padding:11px 22px;border-radius:10px;background:#ff6b4a;color:#1a1a1a;font-weight:700;font-size:13.5px;text-decoration:none">Buka di Telegram</a>
+        <div style="margin-top:22px;font-size:11px;color:#555">by rzbal</div>
       </div>
     </div>`;
 }
