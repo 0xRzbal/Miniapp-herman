@@ -55,11 +55,12 @@ export interface SakugaButtonProps {
   disabled?: boolean;
   className?: string;
   style?: React.CSSProperties;
+  ariaLabel?: string;
   children?: React.ReactNode;
 }
 
 const SakugaButton = forwardRef<SakugaButtonHandle, SakugaButtonProps>(function SakugaButton(
-  { variant, children, onClick, disabled, className, style },
+  { variant, children, onClick, disabled, className, style, ariaLabel },
   ref,
 ) {
   const elRef = useRef<HTMLElement | null>(null);
@@ -76,6 +77,7 @@ const SakugaButton = forwardRef<SakugaButtonHandle, SakugaButtonProps>(function 
       disabled={disabled || undefined}
       className={className}
       style={style}
+      aria-label={ariaLabel}
       onClick={onClick}
     >
       {children}

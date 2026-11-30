@@ -3,6 +3,7 @@ import { APP_NAME, APP_VERSION, embedServices } from '../config';
 import { SkeletonStats } from '../components/Skeleton';
 import { apiFetch } from '../lib/api';
 import { openExternal } from '../lib/telegram';
+import SakugaButton from '../components/SakugaButton';
 
 interface MiniappOnly { hub: boolean; mail: boolean; router: boolean; shot: boolean; nwc: boolean; worksta: boolean; }
 
@@ -214,8 +215,8 @@ export default function Home() {
             <div className="ac-text">
               <div className="ac-label">{svc.label}</div>
               <div className="ac-desc">{svc.desc}</div>
-              <button type="button" className="ac-link" aria-label={`Buka ${svc.url} di browser`}
-                onClick={() => openExternal(`https://${svc.url}`)}>{svc.url}</button>
+              <SakugaButton className="ac-link-sakuga" ariaLabel={`Buka ${svc.url} di browser`}
+                onClick={() => openExternal(`https://${svc.url}`)}>{svc.url}</SakugaButton>
             </div>
             <button
               className={`toggle ${access[svc.key] ? 'active' : ''}`}
@@ -240,8 +241,8 @@ export default function Home() {
               <div className="ac-text">
                 <div className="ac-label">{svc.name}</div>
                 <div className="ac-desc">{svc.desc}</div>
-                <button type="button" className="ac-link" aria-label={`Buka ${svc.name} di browser`}
-                  onClick={(e) => { e.stopPropagation(); openExternal(`${svc.url}${svc.entryPath}`); }}>{svc.url.replace('https://','')}{svc.entryPath}</button>
+                <SakugaButton className="ac-link-sakuga" ariaLabel={`Buka ${svc.name} di browser`}
+                  onClick={(e) => { e.stopPropagation(); openExternal(`${svc.url}${svc.entryPath}`); }}>{svc.url.replace('https://','')}{svc.entryPath}</SakugaButton>
               </div>
               <button
                 className={`toggle ${access[svc.id as keyof MiniappOnly] ? 'active' : ''}`}

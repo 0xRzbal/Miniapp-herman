@@ -1199,15 +1199,18 @@ mark.hl { background: rgba(229, 106, 74, 0.22); color: inherit; border-radius: 3
 }
 .ac-link:hover { color: var(--color-primary); text-decoration: underline; }
 
-button.ac-link {
-  background: none; border: 0; padding: 0; margin-top: 4px; text-align: left;
-  cursor: pointer; display: block; width: fit-content;
-  font-family: 'SF Mono', 'Fira Code', monospace; font-size: 10.5px;
-  letter-spacing: -0.01em; color: var(--text-muted);
-  overflow-wrap: anywhere; word-break: break-all;
+/* Sakuga manga button, compact variant for Access Control rows */
+sakuga-button.ac-link-sakuga {
+  --sk-btn-pad: 4px 10px;
+  --sk-btn-fs: 10.5px;
+  --sk-btn-sh: 2px 3px 0 var(--sk-soft);
+  margin-top: 5px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-all;
 }
-button.ac-link:hover { color: var(--color-primary); text-decoration: underline; }
-button.ac-link:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; border-radius: 4px; }
+sakuga-button.ac-link-sakuga:hover { filter: brightness(1.08); }
+sakuga-button.ac-link-sakuga:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 
 
 /* Accessibility + mobile ergonomics */
