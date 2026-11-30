@@ -3,6 +3,7 @@ import { apiFetch } from '../lib/api';
 import { showToast } from '../components/Toast';
 import { SkeletonCard } from '../components/Skeleton';
 import { haptic, bindBackButton } from '../lib/telegram';
+import SakugaButton from '../components/SakugaButton';
 
 interface Note {
   id: string;
@@ -445,11 +446,11 @@ export default function Notes() {
         </div>
         <div style={{ display: 'flex', gap: 6 }}>
           {!showNew && notes.length > 0 && (
-            <button className={`btn btn-sm${selectMode ? '' : ' btn-ghost'}`} onClick={() => (selectMode ? exitSelect() : setSelectMode(true))}>
+            <SakugaButton variant="secondary" onClick={() => (selectMode ? exitSelect() : setSelectMode(true))}>
               {selectMode ? 'Batal' : 'Pilih'}
-            </button>
+            </SakugaButton>
           )}
-          {!showNew && !selectMode && <button className="btn btn-sm btn-primary" onClick={startNew}>+ Baru</button>}
+          {!showNew && !selectMode && <SakugaButton onClick={startNew}>+ Baru</SakugaButton>}
         </div>
       </div>
 
@@ -465,8 +466,8 @@ export default function Notes() {
             onChange={e => setContent(e.target.value)}
           />
           <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
-            <button className="btn btn-primary" style={{ flex: 1 }} onClick={save}>Tambah</button>
-            <button className="btn" onClick={cancel}>Batal</button>
+            <SakugaButton style={{ flex: 1 }} onClick={save}>Tambah</SakugaButton>
+            <SakugaButton variant="secondary" onClick={cancel}>Batal</SakugaButton>
           </div>
         </div>
       )}
@@ -534,7 +535,7 @@ export default function Notes() {
           <strong>Gagal memuat catatan</strong>
           Koneksi ke server bermasalah.
           <div style={{ marginTop: 14 }}>
-            <button className="btn btn-sm btn-primary" onClick={() => { setLoading(true); load(); }}>Coba lagi</button>
+            <SakugaButton onClick={() => { setLoading(true); load(); }}>Coba lagi</SakugaButton>
           </div>
         </div>
       ) : loading ? (
@@ -546,7 +547,7 @@ export default function Notes() {
           <strong>{notes.length === 0 ? 'Belum ada catatan' : 'Tidak ada hasil'}</strong>
           {notes.length > 0 && (cat !== 'all' || pinnedOnly) && (
             <div style={{ marginTop: 10 }}>
-              <button className="btn btn-sm" onClick={() => { setCat('all'); setPinnedOnly(false); }}>Reset filter</button>
+              <SakugaButton variant="secondary" onClick={() => { setCat('all'); setPinnedOnly(false); }}>Reset filter</SakugaButton>
             </div>
           )}
           {notes.length === 0 ? 'Tekan "+ Baru" untuk mulai mencatat.' : `Tidak ada catatan yang cocok dengan "${query}".`}
@@ -567,8 +568,8 @@ export default function Notes() {
                     onChange={e => setContent(e.target.value)}
                   />
                   <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
-                    <button className="btn btn-primary" style={{ flex: 1 }} onClick={save}>Simpan</button>
-                    <button className="btn" onClick={cancel}>Batal</button>
+                    <SakugaButton style={{ flex: 1 }} onClick={save}>Simpan</SakugaButton>
+                    <SakugaButton variant="secondary" onClick={cancel}>Batal</SakugaButton>
                   </div>
                 </div>
               );
@@ -676,7 +677,7 @@ export default function Notes() {
             <div className="confirm-text">{Array.from(selected).map(id => notes.find(n => n.id === id)?.title || 'Tanpa judul').slice(0, 3).join(' · ')}{selected.size > 3 ? ` · +${selected.size - 3} lagi` : ''}</div>
             <div className="confirm-sub">Catatan yang dihapus tidak bisa dikembalikan.</div>
             <div className="confirm-actions">
-              <button className="btn" style={{ flex: 1 }} onClick={() => setBulkConfirm(false)} disabled={bulkBusy}>Batal</button>
+              <SakugaButton variant="secondary" style={{ flex: 1 }} onClick={() => setBulkConfirm(false)} disabled={bulkBusy}>Batal</SakugaButton>
               <button className="btn btn-danger" style={{ flex: 1 }} onClick={bulkDelete} disabled={bulkBusy}>
                 {bulkBusy ? 'Menghapus...' : 'Hapus semua'}
               </button>
@@ -694,7 +695,7 @@ export default function Notes() {
             </div>
             <div className="confirm-sub">Catatan yang dihapus tidak bisa dikembalikan.</div>
             <div className="confirm-actions">
-              <button className="btn" style={{ flex: 1 }} onClick={() => setConfirmId(null)} disabled={deleting}>Batal</button>
+              <SakugaButton variant="secondary" style={{ flex: 1 }} onClick={() => setConfirmId(null)} disabled={deleting}>Batal</SakugaButton>
               <button className="btn btn-danger" style={{ flex: 1 }} onClick={() => remove(confirmId)} disabled={deleting}>
                 {deleting ? 'Menghapus...' : 'Hapus'}
               </button>

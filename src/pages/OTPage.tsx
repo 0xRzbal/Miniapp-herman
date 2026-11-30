@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { apiFetch } from '../lib/api';
 import { showToast } from '../components/Toast';
+import SakugaButton, { type SakugaButtonHandle } from '../components/SakugaButton';
 
 /**
  * Burn-after-read secret link tool.
@@ -14,6 +15,9 @@ export default function SecretLinkTool() {
 
   const fullUrl = result ? `${window.location.origin}${result}` : null;
 
+  const createRef = useRef<SakugaButtonHandle>(null);
+  const copyRef = useRef<SakugaButtonHandle>(null);
+
   const handleCreate = async () => {
     if (!text.trim()) { showToast('Isi teks dulu', 'error'); return; }
     setBusy(true);
@@ -24,6 +28,7 @@ export default function SecretLinkTool() {
       });
       setResult(res.url);
       setCopied(false);
+      createRef.current?.done();
     } catch (e: any) {
       const msg = (e?.message || '').includes('401') ? 'Sesi login kedaluwarsa, login ulang' : `Gagal: ${e?.message || e}`;
       showToast(msg, 'error');
@@ -37,6 +42,7 @@ export default function SecretLinkTool() {
     try {
       await navigator.clipboard.writeText(fullUrl);
       setCopied(true);
+      copyRef.current?.done();
       setTimeout(() => setCopied(false), 2000);
     } catch {
       showToast('Tidak bisa salin otomatis', 'error');
@@ -58,10 +64,10 @@ export default function SecretLinkTool() {
       />
 
       <div style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 12 }}>
-        <button className="btn btn-primary" onClick={handleCreate} disabled={busy} style={{ flex: 1 }}>
+        <SakugaButton ref={createRef} onClick={handleCreate} disabled={busy} style={{ flex: 1 }}>
           {busy && <span className="spinner" />}{busy ? 'Membuat...' : 'Buat link'}
-        </button>
-        <button className="btn" onClick={() => { setText(''); setResult(null); }}>Clear</button>
+        </SakugaButton>
+        <SakugaButton variant="secondary" onClick={() => { setText(''); setResult(null); }}>Clear</SakugaButton>
       </div>
 
       {result && fullUrl && (
@@ -71,10 +77,10 @@ export default function SecretLinkTool() {
           </div>
           <div className="result-area" style={{ fontSize: 12.5, marginBottom: 10 }}>{fullUrl}</div>
           <div style={{ display: 'flex', gap: 8 }}>
-            <button className="btn btn-sm btn-primary" onClick={handleCopy} style={{ flex: 1 }}>
+            <SakugaButton ref={copyRef} onClick={handleCopy} style={{ flex: 1 }}>
               {copied ? 'Tersalin' : 'Salin link'}
-            </button>
-            <button className="btn btn-sm" onClick={() => { setResult(null); setText(''); }}>Buat lagi</button>
+            </SakugaButton>
+            <SakugaButton variant="secondary" onClick={() => { setResult(null); setText(''); }}>Buat lagi</SakugaButton>
           </div>
         </div>
       )}

@@ -1,28 +1,30 @@
-/* ── Sakuga VFX gallery · dark edition ────────────────────────── */
-
-/* Override the vendored components' --sk-* variables (they use :where(:root)
- * at zero specificity, so these win). Sakuga palette adapted to dark:
- * the canvas FX draws with hardcoded white / #b8b3ff / #ff5fa8, so the DOM
- * controls use the same family for one coherent look. */
+/* ── Sakuga buttons · manga button inside the dark hub ───────────
+ * public/sakuga/button.js reads these --sk-* variables; it registers them at
+ * :where(:root) (zero specificity), so this block wins.
+ * Warm palette: the hub accent, thickened ink border, hard offset shadow.
+ */
 :root {
-  --sk-card: #262440;
-  --sk-ink: #f0eeff;
-  --sk-dim: #9d97c9;
-  --sk-soft: #4a4578;
-  --sk-pri: #8f8df7;
-  --sk-pri-ink: #1d1a4a;
-  --sk-acc: #ff5fa8;
-  --sk-track: #45416a;
-  --sk-on-pri: #1d1a4a;
-  --sk-r: 15px;
-  --sk-bw: 3.2px;
-  --sk-sh: 6px 7px 0 var(--sk-soft);
+  --sk-card: #262626;
+  --sk-ink: #ededed;
+  --sk-dim: #a8b0ba;
+  --sk-soft: #6d3f38;
+  --sk-pri: #e56a4a;
+  --sk-pri-ink: #1a1a1a;
+  --sk-acc: #ee8d6a;
+  --sk-track: #3a3a3a;
+  --sk-on-pri: #1a1a1a;
+  --sk-tick: #ee8d6a;
+  --sk-fill: var(--sk-acc);
+  --sk-r: 12px;
+  --sk-bw: 2.6px;
+  --sk-sh: 4px 5px 0 var(--sk-soft);
   --sk-btn-sh: var(--sk-sh);
   --sk-btn-line: var(--sk-ink);
   --sk-alt-sh: var(--sk-sh);
   --sk-alt-line: var(--sk-ink);
-  --sk-tick: #ff5fa8;
-  --sk-fill: var(--sk-acc);
+  /* hub density: button.js reads these two (patched in) */
+  --sk-btn-pad: 9px 18px;
+  --sk-btn-fs: 14px;
 }
 
 @font-face {
@@ -33,99 +35,20 @@
   src: url('/fonts/Nunito-Italic-800.woff2') format('woff2');
 }
 
-.sakuga-page {
-  --page: var(--color-bg);
-  --text: var(--color-text-main);
-  --mute: var(--color-text-muted);
-  --line: var(--color-border);
-  --chip: var(--color-surface-2);
-  max-width: 1080px;
-  margin: 0 auto;
-  padding: 28px 16px 64px;
-  color: var(--text);
-  overflow-x: clip;
+/* The host: inline-flex so a stretched (flex:1) button centers its face. */
+sakuga-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.sakuga-head { margin-bottom: 14px; }
-
-.sakuga-head h1 {
-  margin: 0;
-  font: italic 800 32px/1.1 'Nunito', 'Avenir Next', 'Segoe UI', system-ui, sans-serif;
-  letter-spacing: -0.02em;
-  color: var(--text);
+sakuga-button:focus-visible {
+  outline: 2px solid var(--sk-acc);
+  outline-offset: 3px;
+  border-radius: 12px;
 }
 
-.sakuga-lede {
-  max-width: 680px;
-  margin: 10px 0 0;
-  color: var(--mute);
-  font-size: 14px;
-  line-height: 1.55;
-}
-
-.sakuga-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-
-.sakuga-pill {
-  display: inline-flex; align-items: center; gap: 6px;
-  min-height: 34px; padding: 0 13px;
-  border: 1.5px solid var(--line); border-radius: 999px;
-  background: none; color: var(--text);
-  font: 600 12.5px/1 'Inter', system-ui, sans-serif;
-  cursor: pointer;
-}
-.sakuga-pill:hover { border-color: var(--sk-acc); color: var(--sk-acc); }
-.sakuga-pill:focus-visible { outline: 2px solid var(--sk-acc); outline-offset: 3px; }
-
-.sakuga-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 16px;
-  margin-top: 26px;
-  grid-auto-flow: dense;
-}
-
-.sakuga-card {
-  display: flex; flex-direction: column; min-width: 0;
-  border: 1.5px solid #3c3866;
-  border-radius: 18px;
-  background: #201e33;
-}
-
-.sakuga-card.wide { grid-column: span 2; }
-
-.sakuga-card h2 {
-  display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px;
-  margin: 0; padding: 14px 16px 0;
-  font-size: 15px; font-weight: 700;
-}
-.sakuga-card h2 span { color: var(--mute); font: 500 11.5px/1 'SF Mono', 'Fira Code', monospace; }
-
-.sakuga-how { margin: 3px 0 0; padding: 0 16px; color: var(--mute); font-size: 12.5px; line-height: 1.5; }
-
-.sakuga-stage {
-  flex: 1; display: grid; place-items: center;
-  min-height: 230px; padding: 30px 16px 24px;
-}
-.sakuga-stage.row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 22px; }
-
-.sakuga-said {
-  min-height: 1.45em; margin: 0; padding: 0 16px;
-  color: var(--sk-acc); font-size: 12.5px; text-align: center;
-}
-
-.sakuga-note {
-  margin: 40px 0 0; color: var(--mute); font-size: 12.5px; line-height: 1.6;
-}
-.sakuga-note code {
-  padding: 1px 5px; border-radius: 5px;
-  background: var(--chip); color: var(--color-accent-text);
-  font-family: 'SF Mono', 'Fira Code', monospace; font-size: 12px;
-}
-
-@media (max-width: 680px) {
-  .sakuga-card.wide { grid-column: auto; }
-  .sakuga-page { padding: 20px 12px 48px; }
-  .sakuga-head h1 { font-size: 27px; }
-  .sakuga-grid { grid-template-columns: 1fr; gap: 12px; }
-  .sakuga-stage { min-height: 210px; padding: 28px 10px 20px; }
-}
+/* Before the script upgrades the tag, don't flash an unstyled ghost. */
+sakuga-button:not(:defined) { visibility: hidden; }

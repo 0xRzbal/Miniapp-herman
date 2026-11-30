@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { apiFetch } from '../lib/api';
 import { showToast } from '../components/Toast';
 import SecretLinkTool from './OTPage';
+import SakugaButton, { type SakugaButtonHandle } from '../components/SakugaButton';
 
 interface ToolOption { label: string; value: string; }
 interface Tool { id: string; name: string; icon: string; description: string; placeholder: string; options?: ToolOption[]; hasDelimiter?: boolean; }
@@ -68,8 +69,8 @@ function PairLinesTool({ onResult }: { onResult: (r: string) => void }) {
       </div>
       <textarea className="textarea" aria-label="Input tool" placeholder="Paste entries separated by 2+ blank lines..." value={input} onChange={e => setInput(e.target.value)} />
       <div style={{ marginTop: 12, display: 'flex', gap: 8 }}>
-        <button className="btn btn-primary" onClick={parse} style={{ flex: 1 }}>Parse</button>
-        <button className="btn" onClick={() => { setInput(''); setParsed(null); setSelectedCols(new Set()); }}>Clear</button>
+        <SakugaButton onClick={parse} style={{ flex: 1 }}>Parse</SakugaButton>
+        <SakugaButton variant="secondary" onClick={() => { setInput(''); setParsed(null); setSelectedCols(new Set()); }}>Clear</SakugaButton>
       </div>
       {parsed && (
         <div style={{ marginTop: 14 }}>
@@ -90,9 +91,9 @@ function PairLinesTool({ onResult }: { onResult: (r: string) => void }) {
               </button>
             ))}
           </div>
-          <button className="btn btn-primary" style={{ width: '100%', marginTop: 12 }} onClick={extractCols} disabled={!selectedCols.size}>
+          <SakugaButton style={{ width: '100%', marginTop: 12 }} onClick={extractCols} disabled={!selectedCols.size}>
             Extract {selectedCols.size > 0 ? `(${selectedCols.size} col${selectedCols.size > 1 ? 's' : ''})` : ''}
-          </button>
+          </SakugaButton>
         </div>
       )}
     </>
@@ -135,8 +136,8 @@ function ExtractFieldsTool({ onResult }: { onResult: (r: string) => void }) {
     <>
       <textarea className="textarea" aria-label="Input tool" placeholder="Paste text here..." value={input} onChange={e => setInput(e.target.value)} />
       <div style={{ marginTop: 12, display: 'flex', gap: 8 }}>
-        <button className="btn btn-primary" onClick={split} style={{ flex: 1 }}>Split</button>
-        <button className="btn" onClick={() => { setInput(''); setFields([]); setSelected(new Set()); }}>Clear</button>
+        <SakugaButton onClick={split} style={{ flex: 1 }}>Split</SakugaButton>
+        <SakugaButton variant="secondary" onClick={() => { setInput(''); setFields([]); setSelected(new Set()); }}>Clear</SakugaButton>
       </div>
       {fields.length > 0 && (
         <div style={{ marginTop: 14 }}>
@@ -169,9 +170,9 @@ function ExtractFieldsTool({ onResult }: { onResult: (r: string) => void }) {
               </button>
             ))}
           </div>
-          <button className="btn btn-primary" style={{ width: '100%', marginTop: 12 }} onClick={extract} disabled={!selected.size}>
+          <SakugaButton style={{ width: '100%', marginTop: 12 }} onClick={extract} disabled={!selected.size}>
             Extract {selected.size > 0 ? `(${selected.size})` : ''}
-          </button>
+          </SakugaButton>
         </div>
       )}
     </>
@@ -202,6 +203,8 @@ export default function Tools() {
   const isPairLines = activeTool === 'pair-lines';
   const isSecretLink = activeTool === 'secret-link';
 
+  const runRef = useRef<SakugaButtonHandle>(null);
+
   const runTool = async () => {
     if (!input.trim()) return showToast('Please enter some input', 'error');
     setLoading(true); setResult('');
@@ -209,7 +212,7 @@ export default function Tools() {
       const body: Record<string, string> = { text: input };
       if (tool?.options) body.mode = option || tool.options[0].value;
       const data = await apiFetch<{ result: string }>(`/api/tools/${activeTool}`, { method: 'POST', body: JSON.stringify(body) });
-      setResult(data.result); showToast('Done', 'success');
+      setResult(data.result); runRef.current?.done(); showToast('Done', 'success');
     } catch (err) { showToast(`Error: ${err instanceof Error ? err.message : 'Unknown'}`, 'error'); } finally { setLoading(false); }
   };
 
@@ -282,10 +285,10 @@ export default function Tools() {
             )}
             <textarea className="textarea" aria-label="Input tool" placeholder={tool?.placeholder} value={input} onChange={e => setInput(e.target.value)} />
             <div style={{ marginTop: 12, display: 'flex', gap: 8 }}>
-              <button className="btn btn-primary" onClick={runTool} disabled={loading} style={{ flex: 1 }}>
+              <SakugaButton ref={runRef} onClick={runTool} disabled={loading} style={{ flex: 1 }}>
                 {loading && <span className="spinner" />}{loading ? 'Running...' : 'Run'}
-              </button>
-              <button className="btn" onClick={() => { setInput(''); setResult(''); }}>Clear</button>
+              </SakugaButton>
+              <SakugaButton variant="secondary" onClick={() => { setInput(''); setResult(''); }}>Clear</SakugaButton>
             </div>
           </>
         )}

@@ -37,7 +37,6 @@ function AppsPage(): React.ReactElement {
 const staticPages: Record<string, React.LazyExoticComponent<React.FC>> = {
   home: Home, tools: Tools, notes: Notes,
   apps: lazy(() => Promise.resolve({ default: AppsPage })),
-  sakuga: lazy(() => import('./pages/Sakuga')),
 };
 
 function buildPageMap(): Record<string, React.LazyExoticComponent<React.FC>> {

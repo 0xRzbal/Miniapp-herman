@@ -37,7 +37,6 @@ export const ICONS: Record<string, string> = {
   terminal: 'M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zM9.5 16.5h5v-2h-5v2zm0-4h7v-2h-7v2zm-3 4 4-4-4-4v8z',
   grid: 'M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z',
   code: 'M9.4 16.6 4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0 4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z',
-  spark: 'M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25L19 15z',
 };
 
 /** External services launched from the Home Access Control card.
@@ -66,7 +65,6 @@ const staticTabs: Tab[] = [
   { id: 'tools', label: 'Tools', icon: 'tools', type: 'page' },
   { id: 'notes', label: 'Notes', icon: 'doc', type: 'page' },
   { id: 'apps', label: 'Apps', icon: 'grid', type: 'page' },
-  { id: 'sakuga', label: 'Sakuga', icon: 'spark', type: 'page' },
 ];
 
 export const tabs: Tab[] = staticTabs;

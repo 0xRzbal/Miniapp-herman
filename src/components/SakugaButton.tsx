@@ -1,0 +1,81 @@
+import React, { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
+
+/**
+ * Thin React wrapper around the vendored <sakuga-button> custom element
+ * (public/sakuga/button.js — finktheartist/sakuga-vfx, single file, no deps).
+ * The label is delivered via the element's default <slot>, so React children
+ * (text, spinners) render straight into the manga button.
+ */
+
+declare module 'react' {
+  namespace JSX {
+    interface IntrinsicElements {
+      'sakuga-button': any;
+    }
+  }
+}
+
+let loadPromise: Promise<void> | null = null;
+
+function ensureLoaded(): Promise<void> {
+  if (loadPromise) return loadPromise;
+  loadPromise = new Promise<void>((resolve) => {
+    if (customElements.get('sakuga-button')) return resolve();
+    const existing = document.querySelector<HTMLScriptElement>('script[data-sakuga="button"]');
+    if (existing) {
+      if (customElements.get('sakuga-button')) return resolve();
+      existing.addEventListener('load', () => resolve());
+      existing.addEventListener('error', () => resolve());
+      return;
+    }
+    const s = document.createElement('script');
+    s.src = '/sakuga/button.js';
+    s.dataset.sakuga = 'button';
+    s.async = true;
+    s.addEventListener('load', () => resolve());
+    s.addEventListener('error', () => resolve());
+    document.head.appendChild(s);
+  });
+  return loadPromise;
+}
+
+export interface SakugaButtonHandle {
+  /** Play the "success" landing (check + glint) on the button. */
+  done: () => void;
+}
+
+export interface SakugaButtonProps {
+  variant?: 'primary' | 'secondary';
+  onClick?: React.MouseEventHandler<HTMLElement>;
+  disabled?: boolean;
+  className?: string;
+  style?: React.CSSProperties;
+  children?: React.ReactNode;
+}
+
+const SakugaButton = forwardRef<SakugaButtonHandle, SakugaButtonProps>(function SakugaButton(
+  { variant, children, onClick, disabled, className, style },
+  ref,
+) {
+  const elRef = useRef<HTMLElement | null>(null);
+  useImperativeHandle(ref, () => ({
+    done: () => { (elRef.current as any)?.done?.(); },
+  }), []);
+  useEffect(() => { ensureLoaded(); }, []);
+  // Untyped tag: custom elements aren't in the JSX intrinsic map.
+  const Tag = 'sakuga-button' as unknown as React.FC<any>;
+  return (
+    <Tag
+      ref={elRef as React.Ref<HTMLElement>}
+      variant={variant === 'secondary' ? 'secondary' : undefined}
+      disabled={disabled || undefined}
+      className={className}
+      style={style}
+      onClick={onClick}
+    >
+      {children}
+    </Tag>
+  );
+});
+
+export default SakugaButton;
