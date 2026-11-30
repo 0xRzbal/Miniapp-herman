@@ -175,7 +175,7 @@ export default function App() {
               onClick={() => switchTab(tab.id)}
             >
               <span className="tab-icon">
-                <Icon name={tab.icon as IconName} size={22} color={isActive ? 'var(--accent)' : 'var(--text-muted)'} />
+                <Icon name={tab.icon as IconName} size={22} color="currentColor" />
               </span>
               <span className="tab-label">{tab.label}</span>
             </button>

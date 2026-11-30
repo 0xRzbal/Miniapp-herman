@@ -3,20 +3,21 @@ import App from './App';
 import './index.css';
 import './App.css';
 import './sakuga.css';
+import './theme-manga.css';
 
 function showLanding() {
   document.getElementById('splash')?.remove();
   document.getElementById('root')!.innerHTML = `
-    <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#1a1a1a;font-family:Inter,-apple-system,sans-serif;color:#f5f5f5;padding:24px">
-      <div style="background:#242424;border:1px solid rgba(71,71,71,.8);border-radius:14px;padding:40px;max-width:420px;width:100%;text-align:center;box-shadow:0 0 0 1px rgba(255,107,74,.045),0 10px 26px rgba(0,0,0,.22)">
-        <div style="width:56px;height:56px;border-radius:14px;background:#ff6b4a;display:grid;place-items:center;margin:0 auto 20px;font-size:24px">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 10l-4 4l6 6l4-16l-18 7l4 2l2 6l3-4"/></svg>
+    <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#171413;background-image:radial-gradient(rgba(237,237,237,.045) 1px,transparent 1px);background-size:6px 6px;font-family:Inter,-apple-system,sans-serif;color:#f0ebe6;padding:24px">
+      <div style="background:#242120;border:2px solid #d9d0c7;border-radius:16px;padding:34px 30px;max-width:420px;width:100%;text-align:center;box-shadow:6px 7px 0 #6d3f38">
+        <div style="width:58px;height:58px;border-radius:14px;background:#e56a4a;border:2px solid #ededed;display:grid;place-items:center;margin:0 auto 20px;font-size:24px;box-shadow:2px 3px 0 #6d3f38">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 10l-4 4l6 6l4-16l-18 7l4 2l2 6l3-4"/></svg>
         </div>
-        <div style="display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#a1a1aa;background:rgba(255,255,255,.06);border:1px solid rgba(63,63,70,.5);border-radius:8px;padding:6px 14px;margin-bottom:16px">Telegram Mini App</div>
-        <h1 style="font-size:22px;margin-bottom:8px">rzbal Hub</h1>
-        <p style="color:#808080;font-size:14px;line-height:1.6">Hub ini cuma bisa dibuka dari Telegram.</p>
-        <a href="https://t.me/rzbalHermes_bot" style="display:inline-block;margin-top:20px;padding:11px 22px;border-radius:10px;background:#ff6b4a;color:#1a1a1a;font-weight:700;font-size:13.5px;text-decoration:none">Buka di Telegram</a>
-        <div style="margin-top:22px;font-size:11px;color:#555">by rzbal</div>
+        <div style="display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#1a1a1a;background:#e56a4a;border:1.5px solid #ededed;border-radius:8px;padding:5px 12px;margin-bottom:16px;box-shadow:2px 2px 0 #6d3f38">Telegram Mini App</div>
+        <h1 style="font-family:'Nunito',Inter,sans-serif;font-style:italic;font-weight:800;font-size:27px;line-height:1.1;margin-bottom:8px;color:#ededed">rzbal Hub</h1>
+        <p style="color:#b0a69e;font-size:13.5px;line-height:1.65">Hub ini cuma bisa dibuka dari Telegram.</p>
+        <a href="https://t.me/rzbalHermes_bot" style="display:inline-block;margin-top:22px;padding:11px 22px;border-radius:12px;background:#e56a4a;border:2px solid #ededed;color:#1a1a1a;font-weight:800;font-size:13.5px;text-decoration:none;box-shadow:3px 4px 0 #6d3f38">Buka di Telegram</a>
+        <div style="margin-top:22px;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#8a8079">by rzbal</div>
       </div>
     </div>`;
 }

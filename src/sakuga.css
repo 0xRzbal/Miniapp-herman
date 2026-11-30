@@ -4,14 +4,14 @@
  * Warm palette: the hub accent, thickened ink border, hard offset shadow.
  */
 :root {
-  --sk-card: #262626;
+  --sk-card: #242120;
   --sk-ink: #ededed;
   --sk-dim: #a8b0ba;
   --sk-soft: #6d3f38;
   --sk-pri: #e56a4a;
   --sk-pri-ink: #1a1a1a;
   --sk-acc: #ee8d6a;
-  --sk-track: #3a3a3a;
+  --sk-track: #383331;
   --sk-on-pri: #1a1a1a;
   --sk-tick: #ee8d6a;
   --sk-fill: var(--sk-acc);
@@ -30,9 +30,9 @@
   --sk-btn-bg-inv: #f4ede4;
   --sk-btn-fg-inv: #1a1a1a;
   /* secondary: charcoal face, muted line */
-  --sk-btn-bg-alt: #2a2a2a;
-  --sk-btn-fg-alt: #e4e4e7;
-  --sk-alt-line: #4d4d4d;
+  --sk-btn-bg-alt: #2d2927;
+  --sk-btn-fg-alt: #f0ebe6;
+  --sk-alt-line: #574d47;
 }
 
 @font-face {
