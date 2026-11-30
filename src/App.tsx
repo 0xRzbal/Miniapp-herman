@@ -2,7 +2,7 @@ import { useState, useEffect, lazy, Suspense, useCallback, useRef } from 'react'
 import { tabs, embedServices } from './config';
 import type { EmbedService } from './config';
 import Icon from './components/Icon';
-import { haptic } from './lib/telegram';
+import { haptic, bindBackButton } from './lib/telegram';
 import { applyTheme } from './lib/theme';
 import type { IconName } from './components/Icon';
 import Toast from './components/Toast';
@@ -134,6 +134,12 @@ export default function App() {
     window.addEventListener('navigate', handler);
     return () => window.removeEventListener('navigate', handler);
   }, [switchTab]);
+
+  // An embedded app is a sub-level: the native Telegram back button returns to the Apps launcher.
+  useEffect(() => {
+    if (!activeTab.startsWith('embed-')) return;
+    return bindBackButton(() => switchTab('apps'));
+  }, [activeTab, switchTab]);
 
   const Page = pageMap[activeTab] || Home;
   const scrollRef = useRef<HTMLDivElement | null>(null);

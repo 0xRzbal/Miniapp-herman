@@ -98,7 +98,7 @@ export default function Home() {
   }
 
   const hours = now.getHours();
-  const greeting = hours < 12 ? 'Good morning' : hours < 18 ? 'Good afternoon' : 'Good evening';
+  const greeting = hours < 4 ? 'Selamat malam' : hours < 11 ? 'Selamat pagi' : hours < 15 ? 'Selamat siang' : hours < 19 ? 'Selamat sore' : 'Selamat malam';
   const cpuPct = stats ? parseFloat(stats.cpu.usage) : 0;
   const memPct = stats ? parseFloat(stats.memory.pct) : 0;
   const diskPct = stats ? parseFloat(stats.disk.pct) : 0;
@@ -118,7 +118,7 @@ export default function Home() {
           <div className="hero-right">
             <div className="hero-clock">
               <strong>{now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</strong>
-              <span>{now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</span>
+              <span>{now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short' })}</span>
             </div>
           </div>
         </div>
@@ -137,11 +137,11 @@ export default function Home() {
         <div className="list-item">
           <span className="list-item-label">Expires</span>
           <span className="list-item-value" style={{ color: daysColor }}>
-            {VPS_INFO.expiryDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
+            {VPS_INFO.expiryDate.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}
           </span>
         </div>
         <div className="renew-track">
-          <div className="renew-fill" style={{ width: `${Math.min(100, (daysLeft / 365) * 100)}%`, background: daysColor }} />
+          <div className="renew-fill" style={{ width: `${Math.min(100, 100 - (daysLeft / 365) * 100)}%`, background: daysColor }} />
         </div>
                 <div className="renew-legend">
           <span>Mar 2026</span>
