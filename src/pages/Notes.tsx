@@ -538,7 +538,7 @@ export default function Notes() {
             return (
               <SakugaButton
                 key={id}
-                className={`sk-chip${cat === id ? ' on' : ''}`}
+                className={`sk-chip cat-${id}${cat === id ? ' on' : ''}`}
                 variant="secondary"
                 ariaLabel={`Filter kategori ${label}`}
                 onClick={() => setCat(id)}

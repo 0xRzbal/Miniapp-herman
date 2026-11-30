@@ -664,3 +664,79 @@ html, body, #root, .app, .app-main, .app-content { overflow-x: clip; }
 /* Placeholder & subtitle jangan redup */
 .input::placeholder, .textarea::placeholder, .search-input::placeholder { color: #948a82; }
 .tool-tile-desc, .app-tile-desc, .tile-desc { color: #b8ada5; }
+
+/* ── Warna play: aksen pendukung per-kartu (dasar tetap orange) ── */
+:root {
+  --m-amber: #f2b03d;
+  --m-violet: #b98cf5;
+  --m-blue: #6fb3f2;
+  --m-rose: #e5484d;
+}
+
+/* Titik warna di judul tiap tile */
+.tile-title::before {
+  content: '';
+  display: inline-block;
+  width: 8px; height: 8px;
+  border-radius: 2px;
+  margin-right: 7px;
+  vertical-align: 1px;
+  background: var(--m-accent);
+  box-shadow: 0 0 8px rgba(229, 106, 74, 0.55);
+}
+.tile-server .tile-title::before { background: var(--m-amber);  box-shadow: 0 0 8px rgba(242, 176, 61, 0.5); }
+.tile-spec   .tile-title::before { background: var(--m-violet); box-shadow: 0 0 8px rgba(185, 140, 245, 0.5); }
+.tile-system .tile-title::before { background: var(--m-blue);   box-shadow: 0 0 8px rgba(111, 179, 242, 0.5); }
+.tile-overview .tile-title::before { background: var(--m-accent-soft); box-shadow: 0 0 8px rgba(238, 141, 106, 0.5); }
+.tile-access .tile-title::before { background: var(--m-amber);  box-shadow: 0 0 8px rgba(242, 176, 61, 0.5); }
+
+/* Meter bar: dot + glow mengikuti warna bar */
+.metric-label { display: inline-flex; align-items: center; gap: 5px; }
+.metric-dot {
+  width: 6px; height: 6px; border-radius: 2px;
+  display: inline-block; flex: none;
+}
+.metric-fill { border-radius: 999px; }
+.metric-track { border-radius: 999px; }
+.renew-track { border-radius: 999px; }
+.renew-fill { border-radius: 999px; }
+
+/* Mini-stat: Uptime biru, Load amber */
+.mini-grid .mini-stat:nth-child(1) strong { color: var(--m-blue); }
+.mini-grid .mini-stat:nth-child(3) strong { color: var(--m-amber); }
+
+/* Chip kategori catatan: tiap kategori punya hue sendiri */
+.cat-bar sakuga-button.cat-project { --sk-alt-line: rgba(185, 140, 245, 0.5); --sk-btn-fg-alt: #cbb0f7; }
+.cat-bar sakuga-button.cat-project.on { --sk-btn-bg-alt: rgba(185, 140, 245, 0.16); --sk-btn-fg-alt: #d9c5fa; }
+.cat-bar sakuga-button.cat-bounty { --sk-alt-line: rgba(229, 72, 77, 0.55); --sk-btn-fg-alt: #f0989b; }
+.cat-bar sakuga-button.cat-bounty.on { --sk-btn-bg-alt: rgba(229, 72, 77, 0.16); --sk-btn-fg-alt: #f7b3b5; }
+.cat-bar sakuga-button.cat-farm { --sk-alt-line: rgba(242, 176, 61, 0.55); --sk-btn-fg-alt: #f5c877; }
+.cat-bar sakuga-button.cat-farm.on { --sk-btn-bg-alt: rgba(242, 176, 61, 0.16); --sk-btn-fg-alt: #fad99b; }
+.cat-bar sakuga-button.cat-infra { --sk-alt-line: rgba(111, 179, 242, 0.55); --sk-btn-fg-alt: #a3ccf6; }
+.cat-bar sakuga-button.cat-infra.on { --sk-btn-bg-alt: rgba(111, 179, 242, 0.16); --sk-btn-fg-alt: #bcdcf9; }
+.cat-bar sakuga-button.cat-other { --sk-alt-line: rgba(184, 173, 165, 0.45); --sk-btn-fg-alt: #b8ada5; }
+.cat-bar sakuga-button.cat-other.on { --sk-btn-bg-alt: rgba(184, 173, 165, 0.14); --sk-btn-fg-alt: #cfc5bd; }
+
+/* System tick = gradasi warna meter-nya (orange→violet→amber) */
+.tile-system .tile-title::before {
+  background: linear-gradient(90deg, var(--m-accent), var(--m-violet), var(--m-amber));
+  box-shadow: 0 0 8px rgba(185, 140, 245, 0.45);
+}
+
+/* Garis warna tipis di tepi atas tiap tile, mengikuti hue kartu */
+.tile { position: relative; }
+.tile::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 14px; right: 14px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--m-accent), transparent 82%);
+  opacity: 0.5;
+  pointer-events: none;
+}
+.tile-server::before { background: linear-gradient(90deg, var(--m-amber), transparent 82%); }
+.tile-spec::before   { background: linear-gradient(90deg, var(--m-violet), transparent 82%); }
+.tile-system::before { background: linear-gradient(90deg, var(--m-blue), var(--m-violet) 45%, var(--m-amber) 75%, transparent 95%); }
+.tile-overview::before { background: linear-gradient(90deg, var(--m-accent-soft), transparent 82%); }
+.tile-access::before { background: linear-gradient(90deg, var(--m-amber), transparent 82%); }

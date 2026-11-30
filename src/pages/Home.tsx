@@ -30,11 +30,14 @@ function Bar({ label, value, pct, color, over }: { label: string; value: string;
   return (
     <div className="metric">
       <div className="metric-head">
-        <span className="metric-label">{label}</span>
+        <span className="metric-label">
+          <i className="metric-dot" style={{ background: color, boxShadow: `0 0 8px ${color}` }} />
+          {label}
+        </span>
         <span className="metric-value" style={{ color }}>{value}</span>
       </div>
       <div className="metric-track">
-        <div className={`metric-fill ${over ? 'over' : ''}`} style={{ width: `${Math.min(100, pct)}%`, background: color }} />
+        <div className={`metric-fill ${over ? 'over' : ''}`} style={{ width: `${Math.min(100, pct)}%`, background: color, boxShadow: `0 0 10px -2px ${color}` }} />
       </div>
     </div>
   );
@@ -170,9 +173,9 @@ export default function Home() {
         <div className="tile-title">System</div>
         {stats ? (
           <div className="metric-list">
-            <Bar label="CPU" value={`${stats.cpu.usage}%`} pct={cpuPct} color="var(--color-primary)" />
-            <Bar label="Memory" value={`${fmtBytes(stats.memory.used)} / ${fmtBytes(stats.memory.total)}`} pct={memPct} color="var(--ios-purple)" />
-            <Bar label="Disk" value={`${fmtBytes(stats.disk.used)} / ${fmtBytes(stats.disk.total)}`} pct={diskPct} color="var(--ios-yellow)" />
+            <Bar label="CPU" value={`${stats.cpu.usage}%`} pct={cpuPct} color="var(--m-accent)" />
+            <Bar label="Memory" value={`${fmtBytes(stats.memory.used)} / ${fmtBytes(stats.memory.total)}`} pct={memPct} color="var(--m-violet)" />
+            <Bar label="Disk" value={`${fmtBytes(stats.disk.used)} / ${fmtBytes(stats.disk.total)}`} pct={diskPct} color="var(--m-amber)" />
           </div>
         ) : (
           <div className="metric-list">
