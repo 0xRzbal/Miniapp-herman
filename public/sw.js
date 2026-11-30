@@ -1,4 +1,4 @@
-const CACHE = 'rzbal-hub-v6';
+const CACHE = 'rzbal-hub-v7';
 const SHELL = ['/offline.html'];
 
 self.addEventListener('install', (e) => {
@@ -28,7 +28,7 @@ self.addEventListener('fetch', (e) => {
   if (passthrough(url)) return;
 
   // Hashed assets and fonts are immutable: cache-first, refreshed in background.
-  if (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/fonts/')) {
+  if (url.pathname.startsWith('/assets/') || url.pathname.startsWith('/fonts/') || url.pathname.startsWith('/sakuga/')) {
     e.respondWith(
       caches.open(CACHE).then(async (cache) => {
         const hit = await cache.match(e.request);
