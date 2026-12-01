@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { apiFetch } from '../lib/api';
 import { showToast } from '../components/Toast';
-import { haptic } from '../lib/telegram';
+import { haptic, initDataHeader } from '../lib/telegram';
 import SecretLinkTool from './OTPage';
 import SakugaButton, { type SakugaButtonHandle } from '../components/SakugaButton';
 
@@ -330,7 +330,7 @@ export default function Tools() {
   useEffect(() => {
     if (mergedRef.current) return;
     mergedRef.current = true;
-    fetch('/api/tools', { signal: AbortSignal.timeout(3000) })
+    fetch('/api/tools', { headers: initDataHeader(), signal: AbortSignal.timeout(3000) })
       .then(r => { if (!r.ok) throw new Error(); return r.json(); })
       .then(d => { const all = [...(d.tools || []), ...LOCAL_TOOLS]; setTools(all); all.length && setActiveTool(all[0].id); })
       .catch(() => { setTools(LOCAL_TOOLS); LOCAL_TOOLS.length && setActiveTool(LOCAL_TOOLS[0].id); });

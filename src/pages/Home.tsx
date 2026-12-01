@@ -118,7 +118,7 @@ export default function Home() {
         setStatus('online');
         setSyncedAt(new Date());
         try {
-          const r = await fetch('/api/system', { signal: AbortSignal.timeout(6000) });
+          const r = await fetch('/api/system', { headers: initDataHeader(), signal: AbortSignal.timeout(6000) });
           if (r.ok) { const d = await r.json(); setStats(d); setStatsError(false); pushHistory(d); }
           else setStatsError(true);
         } catch { setStatsError(true); }
