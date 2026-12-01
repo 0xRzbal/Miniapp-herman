@@ -9,8 +9,89 @@ interface ToolOption { label: string; value: string; }
 interface Tool { id: string; name: string; icon: string; description: string; placeholder: string; options?: ToolOption[]; hasDelimiter?: boolean; }
 
 const LOCAL_TOOLS: Tool[] = [
+  { id: 'pair-lines', name: 'Pair Lines', icon: '||', description: 'Kelompokkan per paragraf, pilih kolom, gabung dengan pemisah.', placeholder: 'Tempel teks...' },
   { id: 'email-templates', name: 'Report .md', icon: '@', description: 'Template report & email BB — tinggal copy.', placeholder: '' },
 ];
+
+const CHK_ON = { width: 18, height: 18, borderRadius: 4, border: '2px solid rgba(255,255,255,.4)', background: 'var(--text)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, fontWeight: 800, color: 'var(--bg)', flexShrink: 0 } as const;
+const CHK_OFF = { width: 18, height: 18, borderRadius: 4, border: '2px solid var(--border)', background: 'transparent', flexShrink: 0 } as const;
+function PairLinesTool({ onResult }: { onResult: (r: string) => void }) {
+  const [input, setInput] = useState('');
+  const [delimiter, setDelimiter] = useState('|');
+  const [stripSpaces, setStripSpaces] = useState(true);
+  const [parsed, setParsed] = useState<{ entries: string[][]; maxCols: number } | null>(null);
+  const [selectedCols, setSelectedCols] = useState<Set<number>>(new Set());
+
+  const parse = () => {
+    if (!input.trim()) return showToast('Paste some text first', 'error');
+    const lines = input.split('\n');
+    const blocks: string[][] = [];
+    let current: string[] = [];
+    let blankRun = 0;
+    for (const line of lines) {
+      if (line.trim() === '') { blankRun++; if (blankRun >= 2 && current.length > 0) { blocks.push(current); current = []; } }
+      else { blankRun = 0; current.push(stripSpaces ? line.trim().replace(/\s+/g, '') : line.trim()); }
+    }
+    if (current.length > 0) blocks.push(current);
+    if (!blocks.length) return showToast('No entries found', 'error');
+    const maxCols = Math.max(...blocks.map(b => b.length));
+    setParsed({ entries: blocks, maxCols });
+    setSelectedCols(new Set(Array.from({ length: maxCols }, (_, i) => i)));
+    showToast(`${blocks.length} entries, ${maxCols} column${maxCols > 1 ? 's' : ''}`, 'info');
+  };
+
+  const toggleCol = (col: number) => setSelectedCols(prev => { const next = new Set(prev); next.has(col) ? next.delete(col) : next.add(col); return next; });
+
+  const extractCols = () => {
+    if (!parsed || !selectedCols.size) return showToast('Select at least one column', 'error');
+    const output = parsed.entries.map(entry => { const cols = [...selectedCols].sort((a, b) => a - b); return cols.map(c => entry[c] ?? '').join(delimiter); }).join('\n');
+    onResult(output); showToast('Extracted', 'success');
+  };
+
+  const colSummaries: { col: number; values: string[] }[] = [];
+  if (parsed) { for (let c = 0; c < parsed.maxCols; c++) { colSummaries.push({ col: c, values: parsed.entries.map(e => e[c]).filter(Boolean) }); } }
+
+  return (
+    <>
+      <div style={{ display: 'flex', gap: 8, marginBottom: 10, flexWrap: 'wrap' }}>
+        <input className="input" value={delimiter} onChange={e => setDelimiter(e.target.value)} placeholder="Delim" style={{ width: 70, textAlign: 'center' }} />
+        <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--text-muted)', cursor: 'pointer' }}>
+          <input type="checkbox" checked={stripSpaces} onChange={e => setStripSpaces(e.target.checked)} style={{ accentColor: 'var(--accent)' }} />
+          Strip spaces
+        </label>
+      </div>
+      <textarea className="textarea" aria-label="Input tool" placeholder="Paste entries separated by 2+ blank lines..." value={input} onChange={e => setInput(e.target.value)} />
+      <div style={{ marginTop: 12, display: 'flex', gap: 8 }}>
+        <SakugaButton onClick={parse} style={{ flex: 1 }}>Parse</SakugaButton>
+        <SakugaButton variant="secondary" onClick={() => { setInput(''); setParsed(null); setSelectedCols(new Set()); }}>Clear</SakugaButton>
+      </div>
+      {parsed && (
+        <div style={{ marginTop: 14 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0' }}>
+            <span className="list-item-label">{parsed.entries.length} entries &times; {parsed.maxCols} cols</span>
+            <div style={{ display: 'flex', gap: 6 }}>
+              <SakugaButton className="sk-mini" variant="secondary" onClick={() => setSelectedCols(new Set(Array.from({ length: parsed.maxCols }, (_, i) => i)))}>All</SakugaButton>
+              <SakugaButton className="sk-mini" variant="secondary" onClick={() => setSelectedCols(new Set())}>None</SakugaButton>
+            </div>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+            {colSummaries.map(({ col, values }) => (
+              <SakugaButton key={col} className={`sk-row${selectedCols.has(col) ? ' on' : ''}`} variant="secondary" onClick={() => toggleCol(col)}>
+                <span style={selectedCols.has(col) ? CHK_ON : CHK_OFF}>{selectedCols.has(col) ? '\u2713' : ''}</span>
+                <span style={{ color: 'var(--text-muted)', fontSize: 11, minWidth: 20 }}>Col {col + 1}</span>
+                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', flex: 1 }}>{values.slice(0, 3).join(', ')}{values.length > 3 ? '...' : ''}</span>
+                <span style={{ color: 'var(--text-muted)', fontSize: 10, marginLeft: 4 }}>({values.length})</span>
+              </SakugaButton>
+            ))}
+          </div>
+          <SakugaButton style={{ width: '100%', marginTop: 12 }} onClick={extractCols} disabled={!selectedCols.size}>
+            Extract {selectedCols.size > 0 ? `(${selectedCols.size} col${selectedCols.size > 1 ? 's' : ''})` : ''}
+          </SakugaButton>
+        </div>
+      )}
+    </>
+  );
+}
 
 function ExtractFieldsTool({ onResult }: { onResult: (r: string) => void }) {
   const [input, setInput] = useState('');
@@ -107,6 +188,7 @@ export default function Tools() {
 
   const tool = tools.find(t => t.id === activeTool) || tools[0];
   const isExtractFields = activeTool === 'strip-text';
+  const isPairLines = activeTool === 'pair-lines';
   const isEmailTpl = activeTool === 'email-templates';
 
   const runRef = useRef<SakugaButtonHandle>(null);
@@ -198,6 +280,8 @@ export default function Tools() {
       <div className="card">
         {isExtractFields ? (
           <ExtractFieldsTool onResult={setResult} />
+        ) : isPairLines ? (
+          <PairLinesTool onResult={setResult} />
         ) : isEmailTpl ? (
           <EmailTemplatesTool />
         ) : (
