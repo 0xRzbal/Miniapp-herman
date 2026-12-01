@@ -2,7 +2,6 @@ import { useState, useEffect, useRef } from 'react';
 import { apiFetch } from '../lib/api';
 import { showToast } from '../components/Toast';
 import { haptic, initDataHeader } from '../lib/telegram';
-import EmailTemplatesTool from './EmailTemplates';
 import SakugaButton, { type SakugaButtonHandle } from '../components/SakugaButton';
 
 interface ToolOption { label: string; value: string; }
@@ -10,7 +9,6 @@ interface Tool { id: string; name: string; icon: string; description: string; pl
 
 const LOCAL_TOOLS: Tool[] = [
   { id: 'pair-lines', name: 'Pair Lines', icon: '||', description: 'Kelompokkan per paragraf, pilih kolom, gabung dengan pemisah.', placeholder: 'Tempel teks...' },
-  { id: 'email-templates', name: 'Report .md', icon: '@', description: 'Template report & email BB — tinggal copy.', placeholder: '' },
 ];
 
 const CHK_ON = { width: 18, height: 18, borderRadius: 4, border: '2px solid rgba(255,255,255,.4)', background: 'var(--text)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, fontWeight: 800, color: 'var(--bg)', flexShrink: 0 } as const;
@@ -189,7 +187,6 @@ export default function Tools() {
   const tool = tools.find(t => t.id === activeTool) || tools[0];
   const isExtractFields = activeTool === 'strip-text';
   const isPairLines = activeTool === 'pair-lines';
-  const isEmailTpl = activeTool === 'email-templates';
 
   const runRef = useRef<SakugaButtonHandle>(null);
 
@@ -282,8 +279,6 @@ export default function Tools() {
           <ExtractFieldsTool onResult={setResult} />
         ) : isPairLines ? (
           <PairLinesTool onResult={setResult} />
-        ) : isEmailTpl ? (
-          <EmailTemplatesTool />
         ) : (
           <>
             {tool?.options && (
