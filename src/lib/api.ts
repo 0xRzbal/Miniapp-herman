@@ -1,6 +1,11 @@
 const cache = new Map<string, { data: unknown; timestamp: number }>();
 const CACHE_TTL = 5000; // 5 seconds
 
+/** Raw Telegram initData, '' outside a MiniApp session — sent for server-side verification. */
+function tgInitData(): string {
+  try { return (window as any).Telegram?.WebApp?.initData || ''; } catch { return ''; }
+}
+
 export async function apiFetch<T = unknown>(
   path: string,
   options?: RequestInit,
@@ -23,6 +28,11 @@ export async function apiFetch<T = unknown>(
   const token = localStorage.getItem('auth_token');
   if (token) {
     headers['Authorization'] = `Bearer ${token}`;
+  }
+
+  const initData = tgInitData();
+  if (initData) {
+    headers['X-Telegram-Init-Data'] = initData;
   }
 
   const res = await fetch(path, {

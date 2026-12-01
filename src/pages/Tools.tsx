@@ -1,9 +1,10 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { apiFetch } from '../lib/api';
 import { showToast } from '../components/Toast';
 import { haptic } from '../lib/telegram';
 import SecretLinkTool from './OTPage';
 import SakugaButton, { type SakugaButtonHandle } from '../components/SakugaButton';
+import { useIsDesktop, useDragOrder, useCardDrag, useOrderedList } from '../lib/dragOrder';
 
 interface ToolOption { label: string; value: string; }
 interface Tool { id: string; name: string; icon: string; description: string; placeholder: string; options?: ToolOption[]; hasDelimiter?: boolean; }
@@ -326,6 +327,13 @@ export default function Tools() {
   const [loading, setLoading] = useState(false);
   const mergedRef = useRef(false);
 
+  // desktop drag-reorder of the tool tiles (persisted)
+  const isDesktop = useIsDesktop();
+  const toolOrder = useDragOrder('hub-tools-order', tools.map(t => t.id));
+  const drag = useCardDrag(toolOrder, isDesktop);
+  const getId = useCallback((t: Tool) => t.id, []);
+  const orderedTools = useOrderedList(tools, toolOrder.order, getId);
+
   useEffect(() => {
     if (mergedRef.current) return;
     mergedRef.current = true;
@@ -412,12 +420,13 @@ export default function Tools() {
       )}
 
       <div className="tools-grid">
-        {tools
+        {orderedTools
           .filter(t => !toolQuery.trim() || `${t.name} ${t.description}`.toLowerCase().includes(toolQuery.trim().toLowerCase()))
           .map(t => (
             <SakugaButton
               key={t.id}
-              className={`sk-tile${activeTool === t.id ? ' on' : ''}`}
+              {...drag.handlersFor(t.id)}
+              className={drag.classesFor(t.id, `sk-tile${activeTool === t.id ? ' on' : ''}`)}
               variant="secondary"
               ariaLabel={`Buka tool ${t.name}`}
               onClick={() => { haptic('light'); setActiveTool(t.id); setResult(''); setInput(''); setOption(''); setSavedId(null); }}

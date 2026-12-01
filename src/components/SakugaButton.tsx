@@ -57,10 +57,12 @@ export interface SakugaButtonProps {
   style?: React.CSSProperties;
   ariaLabel?: string;
   children?: React.ReactNode;
+  /** Extra DOM props (e.g. drag handlers from useCardDrag) forwarded to the element. */
+  [key: string]: unknown;
 }
 
 const SakugaButton = forwardRef<SakugaButtonHandle, SakugaButtonProps>(function SakugaButton(
-  { variant, children, onClick, disabled, className, style, ariaLabel },
+  { variant, children, onClick, disabled, className, style, ariaLabel, ...rest },
   ref,
 ) {
   const elRef = useRef<HTMLElement | null>(null);
@@ -79,6 +81,7 @@ const SakugaButton = forwardRef<SakugaButtonHandle, SakugaButtonProps>(function 
       style={style}
       aria-label={ariaLabel}
       onClick={onClick}
+      {...(rest as Record<string, unknown>)}
     >
       {children}
     </Tag>

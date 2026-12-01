@@ -49,8 +49,15 @@ function boot() {
     return;
   }
   fetch('/api/settings')
-    .then(r => r.json())
+    .then(r => {
+      // 403 = hub locked by Access Control → landing. Only other failures
+      // fall back to mounting (e.g. transient network blip inside Telegram).
+      if (r.status === 403) { showLanding(); return null; }
+      if (!r.ok) throw new Error('settings ' + r.status);
+      return r.json();
+    })
     .then(s => {
+      if (!s) return;
       const mo = s.miniapp_only;
       const hubLocked = typeof mo === 'object' ? !!mo.hub : !!mo;
       if (hubLocked) showLanding();

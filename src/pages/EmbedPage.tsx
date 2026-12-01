@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import EmbedBox from '../components/EmbedBox';
 import type { EmbedService } from '../config';
+import { initDataHeader } from '../lib/telegram';
 
 export default function EmbedPage({ service }: { service: EmbedService }) {
   const [loaded, setLoaded] = useState(false);
@@ -10,7 +11,7 @@ export default function EmbedPage({ service }: { service: EmbedService }) {
     let cancelled = false;
     setLoaded(false);
     setSrc(null);
-    fetch(`/api/auth-token?service=${service.id}`)
+    fetch(`/api/auth-token?service=${service.id}`, { headers: initDataHeader() })
       .then(r => r.json())
       .then(({ token }) => {
         if (cancelled) return;

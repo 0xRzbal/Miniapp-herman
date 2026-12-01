@@ -39,3 +39,17 @@ export function openExternal(url: string) {
   } catch {}
   try { window.open(url, '_blank', 'noopener,noreferrer'); } catch {}
 }
+
+/** Raw Telegram initData, empty string outside a MiniApp session. */
+export function initData(): string {
+  try { return tg()?.initData || ''; } catch { return ''; }
+}
+
+/**
+ * Headers object carrying the signed initData for server-side verification.
+ * Used on endpoints that must only succeed inside Telegram (token minting).
+ */
+export function initDataHeader(): Record<string, string> {
+  const d = initData();
+  return d ? { 'X-Telegram-Init-Data': d } : {};
+}

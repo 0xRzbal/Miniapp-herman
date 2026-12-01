@@ -2,9 +2,13 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { APP_NAME, APP_VERSION, embedServices } from '../config';
 import { SkeletonStats } from '../components/Skeleton';
 import { apiFetch } from '../lib/api';
-import { openExternal, haptic } from '../lib/telegram';
+import { openExternal, haptic, initDataHeader } from '../lib/telegram';
 import SakugaButton from '../components/SakugaButton';
 import SakugaToggle from '../components/SakugaToggle';
+import { useIsDesktop, useDragOrder, useCardDrag } from '../lib/dragOrder';
+
+/** Desktop card order — drag any card by its body onto another to swap positions. */
+const TILE_IDS = ['hero', 'server', 'spec', 'system', 'overview', 'access'];
 
 interface MiniappOnly { hub: boolean; mail: boolean; router: boolean; shot: boolean; nwc: boolean; worksta: boolean; }
 
@@ -68,6 +72,11 @@ export default function Home() {
   const [access, setAccess] = useState<MiniappOnly>({ hub: false, mail: false, router: false, shot: false, nwc: false, worksta: false });
   const [accessLoading, setAccessLoading] = useState(true);
   const [syncedAt, setSyncedAt] = useState<Date | null>(null);
+
+  // ── desktop card reordering (drag & drop, persisted) ──
+  const isDesktop = useIsDesktop();
+  const tileOrder = useDragOrder('hub-bento-order', TILE_IDS);
+  const drag = useCardDrag(tileOrder, isDesktop);
 
   const [statsError, setStatsError] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -192,6 +201,20 @@ export default function Home() {
     }
   };
 
+  /** Open a service in the external browser, minting the embed cookie first when locked. */
+  const openServiceExternal = useCallback(async (svc: { id: string; url: string; entryPath: string }) => {
+    try {
+      const r = await fetch(`/api/auth-token?service=${svc.id}`, { headers: initDataHeader() });
+      const { token } = await r.json();
+      if (token) {
+        const redirect = encodeURIComponent(svc.entryPath || '/');
+        openExternal(`https://miniapp-herman-bot.rzbal.xyz/internal/embed-auth?t=${token}&service=${svc.id}&redirect=${redirect}`);
+        return;
+      }
+    } catch { /* fall through to the plain URL */ }
+    openExternal(`${svc.url}${svc.entryPath}`);
+  }, []);
+
   if (!ready) {
     return (
       <div className="bento" style={{ animation: 'fade-in 0.25s ease' }}>
@@ -212,14 +235,22 @@ export default function Home() {
   const cpuShort = stats ? stats.cpu.model.replace(' Processor', '').replace(/\(.*?\)/g, '').replace(/\s+/g, ' ').trim() : '';
   const daysColor = daysLeft <= 30 ? 'var(--ios-red)' : daysLeft <= 90 ? 'var(--ios-yellow)' : 'var(--ios-green)';
 
+  // desktop drag-reorder: visual position via CSS grid `order`, saved in localStorage
+  const tileProps = (id: string) => ({
+    ...drag.handlersFor(id),
+    className: drag.classesFor(id, `tile tile-${id}`),
+    style: { order: tileOrder.order.indexOf(id) } as React.CSSProperties,
+  });
+
   return (
     <div className="bento" style={{ animation: 'spring-in 0.35s ease', transform: pullY ? `translateY(${pullY * 0.5}px)` : undefined, transition: touchStart.current === null ? 'transform 220ms ease' : undefined }}
-      onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}>
+      onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}
+      onDragOver={(e) => { if (drag.draggingId) e.preventDefault(); }}>
       <div className={`pull-ind${refreshing ? ' spin' : ''}`} style={{ height: pullY, opacity: pullY > 4 || refreshing ? 1 : 0 }}>
         <span className="pull-spinner" />
         <span className="pull-txt">{refreshing ? 'memuat…' : pullY > 46 ? 'lepas untuk segarkan' : 'tarik ke bawah'}</span>
       </div>
-      <div className="tile tile-hero">
+      <div {...tileProps('hero')}>
         <div className="hero-top">
           <div>
             <h2>{greeting}</h2>
@@ -242,7 +273,7 @@ export default function Home() {
         )}
       </div>
 
-      <div className="tile tile-server">
+      <div {...tileProps('server')}>
         <div className="tile-title">Server</div>
         <div className="list-item">
           <span className="list-item-label">Provider</span>
@@ -267,7 +298,7 @@ export default function Home() {
         </div>
       </div>
 
-      <div className="tile tile-spec">
+      <div {...tileProps('spec')}>
         <div className="tile-title">Specs</div>
         <table className="spec-table">
           <tbody>
@@ -282,7 +313,7 @@ export default function Home() {
         </table>
       </div>
 
-      <div className="tile tile-system">
+      <div {...tileProps('system')}>
         <div className="tile-title">System</div>
         {statsError && stats && (
           <div className="tile-error">Statistik gagal disegarkan — data terakhir <button onClick={doRefresh}>coba lagi</button></div>
@@ -316,7 +347,7 @@ export default function Home() {
         )}
       </div>
 
-      <div className="tile tile-overview">
+      <div {...tileProps('overview')}>
         <div className="tile-title">Overview</div>
         <div className="mini-grid">
           <div className="mini-stat"><span>Uptime</span><strong>{stats ? fmtUptime(stats.uptime) : '…'}</strong></div>
@@ -331,7 +362,7 @@ export default function Home() {
         </div>
       </div>
 
-      <div className="tile tile-access">
+      <div {...tileProps('access')}>
         <div className="tile-title">Access Control<span>v{APP_VERSION}</span></div>
         {([
           { key: 'hub' as const, label: 'Telegram Only', desc: 'Hub refuses external browser access', url: 'miniapp-herman-bot.rzbal.xyz' },
@@ -374,7 +405,7 @@ export default function Home() {
                   </span>
                 </div>
                 <SakugaButton className="ac-link-sakuga" ariaLabel={`Buka ${svc.name} di browser`}
-                  onClick={(e) => { e.stopPropagation(); openExternal(`${svc.url}${svc.entryPath}`); }}>{svc.url.replace('https://','')}{svc.entryPath}</SakugaButton>
+                  onClick={(e: React.MouseEvent) => { e.stopPropagation(); openServiceExternal(svc); }}>{svc.url.replace('https://','')}{svc.entryPath}</SakugaButton>
               </div>
               <span className="acl-toggle" onClick={(e) => e.stopPropagation()}>
                 <SakugaToggle
@@ -389,7 +420,13 @@ export default function Home() {
         })}
       </div>
 
-      <div className="hub-foot">rzbal hub · v{APP_VERSION} · asia/jakarta <span className="hub-blink">▮</span></div>
+      <div className="hub-foot">
+        {isDesktop && (
+          <button className="foot-reset" type="button" onClick={() => { tileOrder.reset(); haptic('light'); }}
+            title="Kembalikan urutan kartu ke default">reset urutan</button>
+        )}
+        rzbal hub · v{APP_VERSION} · asia/jakarta <span className="hub-blink">▮</span>
+      </div>
     </div>
   );
 }

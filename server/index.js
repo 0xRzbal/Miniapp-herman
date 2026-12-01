@@ -413,6 +413,27 @@ app.get('/api/health', (_req, res) => {
   res.json({ status: 'ok', uptime: process.uptime(), tools: tools.length });
 });
 
+// ── Hub lock (Access Control = "hub") ────────────────────────
+// When the hub itself is locked, every data endpoint is Telegram-only:
+// a request needs a signed initData header (real MiniApp) or the embed cookie
+// minted from one. A plain browser therefore cannot read notes/settings even
+// though it can download the SPA shell.
+const HUB_OPEN_PATHS = new Set(['/api/health', '/api/auth-token', '/api/auth/login', '/api/auth/register']);
+
+app.use('/api', (req, res, next) => {
+  const mo = appSettings.miniapp_only;
+  const hubLocked = typeof mo === 'object' ? !!mo.hub : !!mo;
+  if (!hubLocked) return next();
+  if (HUB_OPEN_PATHS.has(req.path) || HUB_OPEN_PATHS.has(`/api${req.path}`)) return next();
+  if ((req.headers['x-auth-bypass'] || '') === AUTH_BYPASS_TOKEN) return next();
+  const cookie = req.headers.cookie || '';
+  const m = cookie.match(new RegExp(`${COOKIE_NAME}=([^;]+)`));
+  if (m && m[1] === sessionToken) return next();
+  const init = req.headers['x-telegram-init-data'] || req.query.init || '';
+  if (BOT_TOKEN && init && telegramInitDataFresh(String(init))) return next();
+  return res.status(403).json({ error: 'Telegram Mini App only' });
+});
+
 // Settings API
 app.get('/api/settings', (_req, res) => {
   res.json(appSettings);
@@ -421,7 +442,19 @@ app.get('/api/settings', (_req, res) => {
 app.post('/api/settings', (req, res) => {
   const { key, value } = req.body;
   if (!key) return res.status(400).json({ error: 'key is required' });
+  const prevLocks = key === 'miniapp_only' ? { ...appSettings.miniapp_only } : null;
   appSettings[key] = value;
+  // When a service lock flips ON, rotate the shared embed token: any browser
+  // that holds an old `_rauth` cookie (valid 30 days) would otherwise keep
+  // loading the locked service. Telegram clients re-mint the cookie on the
+  // next embed load via /internal/embed-auth, so rotation is transparent there.
+  if (key === 'miniapp_only' && typeof value === 'object' && prevLocks) {
+    const turnedOn = Object.keys(value).some(k => !!value[k] && !prevLocks[k]);
+    if (turnedOn) {
+      sessionToken = randomBytes(32).toString('hex');
+      try { writeFileSync(TOKEN_FILE, sessionToken, { mode: 0o600 }); } catch {}
+    }
+  }
   if (saveSettings(appSettings)) {
     res.json({ ok: true, settings: appSettings });
   } else {
@@ -540,7 +573,6 @@ app.post('/api/schedules/:id/toggle', requireAuth, (req, res) => {
 });
 
 // ── Auth endpoint for nginx auth_request
-const ALLOWED_REFERER = 'miniapp-herman-bot.rzbal.xyz';
 const AUTH_BYPASS_TOKEN = process.env.AUTH_BYPASS_TOKEN || 'miniapp-internal-2026';
 import { createHmac, randomBytes } from 'crypto';
 
@@ -567,6 +599,43 @@ function loadSessionToken() {
 let sessionToken = loadSessionToken();
 function getSessionToken() { return sessionToken; }
 
+// ── Telegram initData validation ────────────────────────────────────────────
+// The hub is only "in Telegram" when the client sends initData signed with the
+// bot token. Anything else (curl, a normal browser, a browser extension) must
+// not be able to mint the embed token — otherwise the Access Control toggles
+// would be decorative.
+const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || '';
+
+function telegramInitDataFresh(initData) {
+  if (!initData || typeof initData !== 'string') return null;
+  try {
+    const params = new URLSearchParams(initData);
+    const hash = params.get('hash');
+    if (!hash) return null;
+    params.delete('hash');
+    const dataCheckString = [...params.entries()]
+      .map(([k, v]) => `${k}=${v}`)
+      .sort()
+      .join('\n');
+    const secret = createHmac('sha256', 'WebAppData').update(BOT_TOKEN).digest();
+    const calc = createHmac('sha256', secret).update(dataCheckString).digest('hex');
+    if (calc !== hash) return null;
+    const authDate = parseInt(params.get('auth_date') || '0', 10);
+    // 24h — Telegram refreshes initData on every open, so this only rejects replays.
+    if (!authDate || Math.abs(Date.now() / 1000 - authDate) > 86400) return null;
+    return params;
+  } catch { return null; }
+}
+
+/** Pull initData from the header the client sends (or the query fallback). */
+function initDataFromRequest(req) {
+  return (
+    req.headers['x-telegram-init-data'] ||
+    (typeof req.query.init === 'string' ? req.query.init : '') ||
+    ''
+  );
+}
+
 app.get('/api/auth-token', (req, res) => {
   const service = req.query.service;
   const mo = appSettings.miniapp_only;
@@ -576,6 +645,10 @@ app.get('/api/auth-token', (req, res) => {
     if (!Object.values(mo).some(Boolean)) return res.json({ token: null });
   } else if (!mo) {
     return res.json({ token: null });
+  }
+  // Server-side Telegram check: without a valid signature the token is not issued.
+  if (BOT_TOKEN) {
+    if (!telegramInitDataFresh(initDataFromRequest(req))) return res.status(403).json({ token: null, error: 'telegram only' });
   }
   return res.json({ token: getSessionToken() });
 });
@@ -610,11 +683,21 @@ app.get('/internal/embed-auth', (req, res) => {
   const token = req.query.t || '';
   const service = req.query.service || '';
   const target = req.query.redirect || '/';
-  const referer = req.headers.referer || req.headers.origin || '';
+  const initData = req.query.init || '';
   if (!SERVICE_HOSTS[service]) return res.status(403).send('Unauthorized');
   const mo = appSettings.miniapp_only;
   const locked = typeof mo === 'object' ? !!mo[service] : !!mo;
-  if (!locked || token === sessionToken || referer.includes(ALLOWED_REFERER)) {
+  // Referer alone is forgeable, so it is no longer sufficient: a locked service
+  // additionally requires either the current token (minted after the Telegram
+  // signature check) or a valid initData on this very request.
+  if (!locked) {
+    const cookie = `${COOKIE_NAME}=${sessionToken}; Domain=.rzbal.xyz; Path=/; SameSite=None; Secure; Max-Age=2592000`;
+    res.setHeader('Set-Cookie', cookie);
+    return res.redirect(302, `${SERVICE_HOSTS[service]}${target}`);
+  }
+  const okToken = token && token === sessionToken;
+  const okInit = BOT_TOKEN ? !!telegramInitDataFresh(initData) : false;
+  if (okToken || okInit) {
     const cookie = `${COOKIE_NAME}=${sessionToken}; Domain=.rzbal.xyz; Path=/; SameSite=None; Secure; Max-Age=2592000`;
     res.setHeader('Set-Cookie', cookie);
     return res.redirect(302, `${SERVICE_HOSTS[service]}${target}`);
@@ -651,8 +734,9 @@ app.get('/internal/auth', (req, res) => {
   const cookie = req.headers.cookie || '';
   const cookieMatch = cookie.match(new RegExp(`${COOKIE_NAME}=([^;]+)`));
   if (cookieMatch && cookieMatch[1] === sessionToken) return res.status(200).end();
-  const referer = req.headers.referer || req.headers.origin || '';
-  if (referer.includes(ALLOWED_REFERER)) return res.status(200).end();
+  // NOTE: no Referer/Origin bypass here. A locked service must present the
+  // rotating token (cookie or ?t=) — minting that token now requires a valid
+  // Telegram initData signature, so "Referer: hub" is no longer a free pass.
   return res.status(403).end();
 });
 
@@ -776,8 +860,8 @@ app.use('/mail', (req, res, next) => {
   const mo = appSettings.miniapp_only;
   const mailLocked = typeof mo === 'object' ? !!mo.mail : !!mo;
   if (!mailLocked) return next();
-  const referer = req.headers.referer || req.headers.origin || '';
-  if (referer.includes(ALLOWED_REFERER)) return next();
+  // Same policy as /internal/auth: cookie token only (no Referer bypass —
+  // forgeable). The token is minted via /api/auth-token with initData.
   const cookie = req.headers.cookie || '';
   const cookieMatch = cookie.match(new RegExp(`${COOKIE_NAME}=([^;]+)`));
   if (cookieMatch && cookieMatch[1] === sessionToken) return next();
