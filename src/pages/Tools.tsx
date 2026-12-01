@@ -2,7 +2,6 @@ import { useState, useEffect, useRef } from 'react';
 import { apiFetch } from '../lib/api';
 import { showToast } from '../components/Toast';
 import { haptic, initDataHeader } from '../lib/telegram';
-import SecretLinkTool from './OTPage';
 import EmailTemplatesTool from './EmailTemplates';
 import SakugaButton, { type SakugaButtonHandle } from '../components/SakugaButton';
 
@@ -10,7 +9,6 @@ interface ToolOption { label: string; value: string; }
 interface Tool { id: string; name: string; icon: string; description: string; placeholder: string; options?: ToolOption[]; hasDelimiter?: boolean; }
 
 const LOCAL_TOOLS: Tool[] = [
-  { id: 'secret-link', name: 'Secret Link', icon: '1x', description: 'Tautan sekali baca — teks hangus setelah dibuka.', placeholder: '' },
   { id: 'email-templates', name: 'Report .md', icon: '@', description: 'Template report & email BB — tinggal copy.', placeholder: '' },
 ];
 
@@ -109,7 +107,6 @@ export default function Tools() {
 
   const tool = tools.find(t => t.id === activeTool) || tools[0];
   const isExtractFields = activeTool === 'strip-text';
-  const isSecretLink = activeTool === 'secret-link';
   const isEmailTpl = activeTool === 'email-templates';
 
   const runRef = useRef<SakugaButtonHandle>(null);
@@ -201,8 +198,6 @@ export default function Tools() {
       <div className="card">
         {isExtractFields ? (
           <ExtractFieldsTool onResult={setResult} />
-        ) : isSecretLink ? (
-          <SecretLinkTool />
         ) : isEmailTpl ? (
           <EmailTemplatesTool />
         ) : (
