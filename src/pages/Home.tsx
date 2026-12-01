@@ -5,7 +5,7 @@ import { apiFetch } from '../lib/api';
 import { openExternal, haptic, initDataHeader } from '../lib/telegram';
 import SakugaButton from '../components/SakugaButton';
 import SakugaToggle from '../components/SakugaToggle';
-import { useIsDesktop, useDragOrder, useCardDrag } from '../lib/dragOrder';
+import { useIsDesktop, useDragOrder, useCardDrag, useFlipList } from '../lib/dragOrder';
 
 /** Desktop card order — drag any card by its body onto another to swap positions. */
 const TILE_IDS = ['hero', 'server', 'spec', 'system', 'overview', 'access'];
@@ -77,6 +77,8 @@ export default function Home() {
   const isDesktop = useIsDesktop();
   const tileOrder = useDragOrder('hub-bento-order', TILE_IDS);
   const drag = useCardDrag(tileOrder, isDesktop);
+  const bentoRef = useRef<HTMLDivElement | null>(null);
+  useFlipList(bentoRef, tileOrder.order, isDesktop);
 
   const [statsError, setStatsError] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
@@ -238,12 +240,13 @@ export default function Home() {
   // desktop drag-reorder: visual position via CSS grid `order`, saved in localStorage
   const tileProps = (id: string) => ({
     ...drag.handlersFor(id),
+    'data-drag-id': id,
     className: drag.classesFor(id, `tile tile-${id}`),
     style: { order: tileOrder.order.indexOf(id) } as React.CSSProperties,
   });
 
   return (
-    <div className="bento" style={{ animation: 'spring-in 0.35s ease', transform: pullY ? `translateY(${pullY * 0.5}px)` : undefined, transition: touchStart.current === null ? 'transform 220ms ease' : undefined }}
+    <div className="bento" ref={bentoRef} style={{ animation: 'spring-in 0.35s ease', transform: pullY ? `translateY(${pullY * 0.5}px)` : undefined, transition: touchStart.current === null ? 'transform 220ms ease' : undefined }}
       onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}
       onDragOver={(e) => { if (drag.draggingId) e.preventDefault(); }}>
       <div className={`pull-ind${refreshing ? ' spin' : ''}`} style={{ height: pullY, opacity: pullY > 4 || refreshing ? 1 : 0 }}>

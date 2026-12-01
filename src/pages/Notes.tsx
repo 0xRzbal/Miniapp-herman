@@ -4,7 +4,7 @@ import { showToast } from '../components/Toast';
 import { SkeletonCard } from '../components/Skeleton';
 import { haptic, bindBackButton } from '../lib/telegram';
 import SakugaButton from '../components/SakugaButton';
-import { useIsDesktop, useDragOrder, useCardDrag, applyOrder } from '../lib/dragOrder';
+import { useIsDesktop, useDragOrder, useCardDrag, applyOrder, useFlipList } from '../lib/dragOrder';
 
 interface Note {
   id: string;
@@ -220,6 +220,8 @@ export default function Notes() {
   const noteIds = useMemo(() => notes.map(n => n.id), [notes]);
   const noteOrder = useDragOrder('hub-notes-order', noteIds);
   const noteDrag = useCardDrag(noteOrder, isDesktop && !selectMode && !editingId);
+  const noteGridRef = useRef<HTMLDivElement | null>(null);
+  useFlipList(noteGridRef, noteOrder.order, isDesktop && !selectMode);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [bulkBusy, setBulkBusy] = useState(false);
   const [bulkConfirm, setBulkConfirm] = useState(false);
@@ -621,7 +623,7 @@ export default function Notes() {
           {notes.length === 0 ? 'Tekan "+ Baru" untuk mulai mencatat.' : `Tidak ada catatan yang cocok dengan "${query}".`}
         </div>
       ) : (
-        <div className={`note-grid${selectMode ? ' selecting' : ''}`}>
+        <div className={`note-grid${selectMode ? ' selecting' : ''}`} ref={noteGridRef}>
           {filtered.map(n => {
             const dates = parseDates(`${n.title}\n${n.content}`);
             if (editingId === n.id) {
@@ -647,6 +649,7 @@ export default function Notes() {
               <div
                 key={n.id}
                 {...noteDrag.handlersFor(n.id)}
+                data-drag-id={n.id}
                 className={noteDrag.classesFor(n.id, `card note-card cat-${catOf(n)}${selectMode ? ' selectable' : ''}${selected.has(n.id) ? ' selected' : ''}`)}
                 style={{ marginBottom: 0 }}
                 onClick={selectMode ? () => toggleSelect(n.id) : undefined}

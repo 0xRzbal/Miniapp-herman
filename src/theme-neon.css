@@ -1130,3 +1130,35 @@ html, body, #root, .app, .app-main, .app-content { overflow-x: clip; }
   .apps-grid sakuga-button:active { cursor: grabbing; }
   .note-grid.selecting .note-card { cursor: pointer; }
 }
+
+/* ── drag feel: lift, press, settle (desktop, GPU-only props) ── */
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  .bento > .tile,
+  .tools-grid sakuga-button,
+  .apps-grid sakuga-button,
+  .note-grid .note-card {
+    transition: box-shadow .18s ease, border-color .18s ease, transform .18s cubic-bezier(.2,.7,.3,1);
+    will-change: transform;
+  }
+  .bento > .tile:hover,
+  .tools-grid sakuga-button:hover,
+  .apps-grid sakuga-button:hover,
+  .note-grid .note-card:hover {
+    transform: translateY(-2px);
+  }
+  .bento > .tile.dragging,
+  .tools-grid sakuga-button.dragging,
+  .apps-grid sakuga-button.dragging,
+  .note-grid .note-card.dragging {
+    transform: scale(1.035) rotate(-.4deg);
+    box-shadow: 0 16px 34px -12px rgba(0,0,0,.62), 0 0 0 1px var(--m-accent);
+    opacity: .92;
+    z-index: 5;
+  }
+  .bento > .tile.drop-target,
+  .tools-grid sakuga-button.drop-target,
+  .apps-grid sakuga-button.drop-target,
+  .note-grid .note-card.drop-target {
+    transform: scale(1.015);
+  }
+}

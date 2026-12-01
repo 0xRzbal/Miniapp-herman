@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 /**
  * Desktop-only card reordering.
@@ -152,4 +152,41 @@ export function applyOrder<T>(items: T[], order: string[], getId: (item: T) => s
 
 export function useOrderedList<T>(items: T[], order: string[], getId: (item: T) => string): T[] {
   return useMemo(() => applyOrder(items, order, getId), [items, order, getId]);
+}
+
+/**
+ * FLIP animation for grid reorders: when `order` changes, every card whose DOM
+ * position moved slides from its old spot to the new one instead of snapping.
+ * Cards must carry `data-drag-id`; the container is measured once per render.
+ */
+export function useFlipList(containerRef: React.RefObject<HTMLElement | null>, order: string[], enabled = true) {
+  const prev = useRef<Map<string, DOMRect>>(new Map());
+  const version = order.join('|');
+
+  useLayoutEffect(() => {
+    if (!enabled) return;
+    const el = containerRef.current;
+    if (!el) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const nodes = Array.from(el.querySelectorAll<HTMLElement>('[data-drag-id]'));
+    const next = new Map<string, DOMRect>();
+
+    for (const node of nodes) {
+      const id = node.dataset.dragId || '';
+      const after = node.getBoundingClientRect();
+      next.set(id, after);
+      const before = prev.current.get(id);
+      if (!before) continue;
+      if (node.classList.contains('dragging')) continue;
+      const dx = before.left - after.left;
+      const dy = before.top - after.top;
+      if (Math.abs(dx) < 1 && Math.abs(dy) < 1) continue;
+      node.animate(
+        [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0, 0)' }],
+        { duration: 300, easing: 'cubic-bezier(.2,.7,.3,1)' },
+      );
+    }
+    prev.current = next;
+  }, [version, enabled, containerRef]);
 }
