@@ -343,6 +343,7 @@ export default function Home() {
             </strong>
           </div>
           <div className="mini-stat"><span>Load</span><strong>{stats?.load ? stats.load[0].toFixed(2) : '…'}</strong></div>
+          <div className="mini-stat"><span>Days Left</span><strong style={{ color: daysColor }}>{daysLeft}d</strong></div>
         </div>
       </div>
 

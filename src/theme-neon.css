@@ -1055,3 +1055,52 @@ html, body, #root, .app, .app-main, .app-content { overflow-x: clip; }
   letter-spacing: 0.04em;
   color: var(--color-text-subtle);
 }
+
+/* ═══ desktop bento: rapi, rata, tanpa void (900px+) ══════════ */
+@media (min-width: 900px) {
+  .bento {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    align-items: stretch;
+  }
+  /* pull-to-refresh indicator must not steal a grid cell */
+  .bento > .pull-ind {
+    grid-column: 1 / -1;
+    height: 0 !important;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+  .tile-hero, .tile-server, .tile-spec, .tile-system { grid-column: span 2; }
+  .tile-overview, .tile-access { grid-column: span 4; }
+
+  .tile { height: 100%; }
+  .tile-title { margin-bottom: 12px; }
+
+  /* server: bar pinned to the bottom so the card never looks half-empty */
+  .tile-server .renew-track { margin-top: auto; }
+  .tile-server .list-item { padding: 7px 0; }
+
+  /* specs: 7 rows share the height evenly */
+  .tile-spec .spec-table { width: 100%; height: 100%; }
+  .tile-spec .spec-table tr { height: 14.28%; }
+
+  /* system: meters spread across the full height */
+  .tile-system .metric-list { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+  .tile-system .metric { margin-bottom: 0; }
+
+  /* overview: 4 equal cells instead of 3 sparse ones */
+  .tile-overview .mini-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .tile-overview .mini-stat { justify-content: center; padding: 12px 14px; }
+
+  /* access: 6 rows over 3 columns → 2 tidy rows */
+  .tile-access { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 16px; row-gap: 2px; }
+  .tile-access > .tile-title { grid-column: 1 / -1; margin-bottom: 8px; }
+  .tile-access .ac-row { min-height: 86px; align-items: flex-start; }
+
+  /* notes: equal row heights instead of ragged bottoms */
+  .note-grid { align-items: stretch; }
+  .note-grid .note-card { height: 100%; display: flex; flex-direction: column; }
+  .note-grid .note-card .note-meta { margin-top: auto; }
+}
