@@ -112,7 +112,7 @@
 
 .btn:hover { border-color: var(--border-strong); }
 
-.btn:active { transform: scale(0.975); }
+.btn:active { }
 
 .btn-primary {
   background: var(--accent-gradient); color: #fff; border-color: transparent;
@@ -580,7 +580,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 
 .note-card:hover { border-color: var(--border-strong); }
 
-.note-card:active { transform: scale(0.995); }
+.note-card:active { }
 
 .note-sheet-actions .btn { flex: 1; }
 
@@ -753,7 +753,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 
 .note-card:hover, .tool-tile:hover { border-color: var(--color-border); box-shadow: var(--shadow-elevated); }
 
-.note-card:active { transform: scale(0.99); }
+.note-card:active { }
 
 
 /* Typography */
@@ -788,7 +788,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 
 .btn:hover { background: var(--color-surface-2); }
 
-.btn:active { transform: scale(0.98); }
+.btn:active { }
 
 .btn-primary { background: var(--color-primary); border-color: transparent; color: #1a1a1a; box-shadow: var(--shadow-warm); }
 
@@ -1269,7 +1269,7 @@ sakuga-button.ac-link-sakuga:focus-visible { outline: 2px solid var(--color-prim
   transition: border-color .15s ease, background .15s ease, transform .12s ease;
 }
 .app-tile:hover { border-color: var(--color-border-strong, var(--color-border)); background: var(--color-surface-2); }
-.app-tile:active { transform: scale(0.985); }
+.app-tile:active { }
 .app-tile-icon {
   grid-row: 1 / span 2; width: 40px; height: 40px; border-radius: 12px;
   display: flex; align-items: center; justify-content: center;

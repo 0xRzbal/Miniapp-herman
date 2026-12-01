@@ -17,7 +17,7 @@ declare module 'react' {
 
 // Bump when public/sakuga/button.js changes: the file is served immutable for 1y
 // and the service worker caches /sakuga/ cache-first, so the URL must change.
-const SAKUGA_VER = '5';
+const SAKUGA_VER = '6';
 const SAKUGA_SRC = `/sakuga/button.js?v=${SAKUGA_VER}`;
 
 let loadPromise: Promise<void> | null = null;
