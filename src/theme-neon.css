@@ -1117,3 +1117,16 @@ html, body, #root, .app, .app-main, .app-content { overflow-x: clip; }
     background-size: 4.5px 5px;
   }
 }
+
+/* ── drag-reorder: notes cards + apps grid (desktop) ───────── */
+@media (min-width: 900px) {
+  .note-grid .note-card { cursor: grab; }
+  .note-grid .note-card:active { cursor: grabbing; }
+  .note-grid .note-card.dragging,
+  .apps-grid sakuga-button.dragging { opacity: 0.45; outline: 1.5px dashed var(--m-accent); outline-offset: 3px; }
+  .note-grid .note-card.drop-target,
+  .apps-grid sakuga-button.drop-target { outline: 2px solid var(--m-accent); outline-offset: 3px; box-shadow: 0 0 0 5px rgba(229, 106, 74, 0.16); }
+  .apps-grid sakuga-button { cursor: grab; }
+  .apps-grid sakuga-button:active { cursor: grabbing; }
+  .note-grid.selecting .note-card { cursor: pointer; }
+}
