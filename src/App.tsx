@@ -8,7 +8,6 @@ import type { IconName } from './components/Icon';
 import Toast, { showToast } from './components/Toast';
 import ErrorBoundary from './components/ErrorBoundary';
 import SakugaButton from './components/SakugaButton';
-import { useIsDesktop, useDragOrder, useCardDrag, useFlipList } from './lib/dragOrder';
 
 const Home = lazy(() => import('./pages/Home'));
 const Tools = lazy(() => import('./pages/Tools'));
@@ -20,22 +19,11 @@ function makeEmbedPage(service: EmbedService): React.FC {
 }
 
 function AppsPage(): React.ReactElement {
-  const isDesktop = useIsDesktop();
-  const appIds = embedServices.map(s => s.id);
-  const order = useDragOrder('hub-apps-order', appIds);
-  const drag = useCardDrag(order, isDesktop);
-  const gridRef = useRef<HTMLDivElement | null>(null);
-  useFlipList(gridRef, order.order, isDesktop);
-  const sorted = [...embedServices].sort(
-    (a, b) => order.order.indexOf(a.id) - order.order.indexOf(b.id),
-  );
   return (
     <div style={{ animation: 'fade-in 0.3s ease' }}>
-      <div className="apps-grid" ref={gridRef}>
-        {sorted.map(svc => (
-          <SakugaButton key={svc.id} {...drag.handlersFor(svc.id)}
-            data-drag-id={svc.id}
-            className={drag.classesFor(svc.id, 'sk-app')} variant="secondary" ariaLabel={`Buka ${svc.name}`}
+      <div className="apps-grid">
+        {embedServices.map(svc => (
+          <SakugaButton key={svc.id} className="sk-app" variant="secondary" ariaLabel={`Buka ${svc.name}`}
             onClick={() => { window.dispatchEvent(new CustomEvent('navigate', { detail: `embed-${svc.id}` })); }}>
             <span className="app-tile-icon"><Icon name={svc.icon as IconName} size={22} color="var(--accent)" /></span>
             <span className="app-tile-name">{svc.name}</span>

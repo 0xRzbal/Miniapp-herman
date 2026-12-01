@@ -4,7 +4,6 @@ import { showToast } from '../components/Toast';
 import { SkeletonCard } from '../components/Skeleton';
 import { haptic, bindBackButton } from '../lib/telegram';
 import SakugaButton from '../components/SakugaButton';
-import { useIsDesktop, useDragOrder, useCardDrag, applyOrder, useFlipList } from '../lib/dragOrder';
 
 interface Note {
   id: string;
@@ -192,8 +191,6 @@ export default function Notes() {
   const pressTimer = useRef<number | null>(null);
   const [stuck, setStuck] = useState(false);
 
-  // desktop card reordering (persisted by note id; disabled while selecting/editing)
-  const isDesktop = useIsDesktop();
 
   // press "/" to jump into search
   useEffect(() => {
@@ -215,13 +212,6 @@ export default function Notes() {
   }, []);
   const [deleting, setDeleting] = useState(false);
   const [selectMode, setSelectMode] = useState(false);
-
-  // desktop card reordering (persisted by note id; disabled while selecting/editing)
-  const noteIds = useMemo(() => notes.map(n => n.id), [notes]);
-  const noteOrder = useDragOrder('hub-notes-order', noteIds);
-  const noteDrag = useCardDrag(noteOrder, isDesktop && !selectMode && !editingId);
-  const noteGridRef = useRef<HTMLDivElement | null>(null);
-  useFlipList(noteGridRef, noteOrder.order, isDesktop && !selectMode);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [bulkBusy, setBulkBusy] = useState(false);
   const [bulkConfirm, setBulkConfirm] = useState(false);
@@ -494,9 +484,8 @@ export default function Notes() {
       if (!q) return true;
       return `${n.title}\n${n.content}`.toLowerCase().includes(q);
     });
-    // desktop drag order wins over the default sort (saved by note id)
-    return applyOrder(list, noteOrder.order, n => n.id);
-  }, [notes, query, cat, pinnedOnly, noteOrder.order]);
+    return list;
+  }, [notes, query, cat, pinnedOnly]);
 
   const shownIds = filtered.map(n => n.id);
   const allShownSelected = shownIds.length > 0 && shownIds.every(id => selected.has(id));
@@ -623,7 +612,7 @@ export default function Notes() {
           {notes.length === 0 ? 'Tekan "+ Baru" untuk mulai mencatat.' : `Tidak ada catatan yang cocok dengan "${query}".`}
         </div>
       ) : (
-        <div className={`note-grid${selectMode ? ' selecting' : ''}`} ref={noteGridRef}>
+        <div className={`note-grid${selectMode ? ' selecting' : ''}`}>
           {filtered.map(n => {
             const dates = parseDates(`${n.title}\n${n.content}`);
             if (editingId === n.id) {
@@ -648,9 +637,7 @@ export default function Notes() {
             return (
               <div
                 key={n.id}
-                {...noteDrag.handlersFor(n.id)}
-                data-drag-id={n.id}
-                className={noteDrag.classesFor(n.id, `card note-card cat-${catOf(n)}${selectMode ? ' selectable' : ''}${selected.has(n.id) ? ' selected' : ''}`)}
+                className={`card note-card cat-${catOf(n)}${selectMode ? ' selectable' : ''}${selected.has(n.id) ? ' selected' : ''}`}
                 style={{ marginBottom: 0 }}
                 onClick={selectMode ? () => toggleSelect(n.id) : undefined}
                 onPointerDown={selectMode ? undefined : () => startPress(n.id)}

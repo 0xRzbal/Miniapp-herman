@@ -1,10 +1,9 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { apiFetch } from '../lib/api';
 import { showToast } from '../components/Toast';
 import { haptic } from '../lib/telegram';
 import SecretLinkTool from './OTPage';
 import SakugaButton, { type SakugaButtonHandle } from '../components/SakugaButton';
-import { useIsDesktop, useDragOrder, useCardDrag, useOrderedList, useFlipList } from '../lib/dragOrder';
 
 interface ToolOption { label: string; value: string; }
 interface Tool { id: string; name: string; icon: string; description: string; placeholder: string; options?: ToolOption[]; hasDelimiter?: boolean; }
@@ -327,14 +326,6 @@ export default function Tools() {
   const [loading, setLoading] = useState(false);
   const mergedRef = useRef(false);
 
-  // desktop drag-reorder of the tool tiles (persisted)
-  const isDesktop = useIsDesktop();
-  const toolOrder = useDragOrder('hub-tools-order', tools.map(t => t.id));
-  const drag = useCardDrag(toolOrder, isDesktop);
-  const gridRef = useRef<HTMLDivElement | null>(null);
-  useFlipList(gridRef, toolOrder.order, isDesktop);
-  const getId = useCallback((t: Tool) => t.id, []);
-  const orderedTools = useOrderedList(tools, toolOrder.order, getId);
 
   useEffect(() => {
     if (mergedRef.current) return;
@@ -421,15 +412,13 @@ export default function Tools() {
         </div>
       )}
 
-      <div className="tools-grid" ref={gridRef}>
-        {orderedTools
+      <div className="tools-grid">
+        {tools
           .filter(t => !toolQuery.trim() || `${t.name} ${t.description}`.toLowerCase().includes(toolQuery.trim().toLowerCase()))
           .map(t => (
             <SakugaButton
               key={t.id}
-              {...drag.handlersFor(t.id)}
-              data-drag-id={t.id}
-              className={drag.classesFor(t.id, `sk-tile${activeTool === t.id ? ' on' : ''}`)}
+              className={`sk-tile${activeTool === t.id ? ' on' : ''}`}
               variant="secondary"
               ariaLabel={`Buka tool ${t.name}`}
               onClick={() => { haptic('light'); setActiveTool(t.id); setResult(''); setInput(''); setOption(''); setSavedId(null); }}
