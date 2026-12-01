@@ -1162,3 +1162,27 @@ html, body, #root, .app, .app-main, .app-content { overflow-x: clip; }
     transform: scale(1.015);
   }
 }
+
+/* ── carried card ghost while dragging ─────────────────────── */
+.drag-ghost {
+  position: fixed;
+  left: 0; top: 0;
+  margin: 0;
+  pointer-events: none;
+  z-index: 9999;
+  transform-origin: 50% 50%;
+  box-shadow: 0 22px 48px -14px rgba(0, 0, 0, .7), 0 0 0 1px var(--m-accent), 0 0 26px -6px rgba(229, 106, 74, .42);
+  filter: saturate(1.06);
+  overflow: hidden;
+  opacity: .97;
+}
+.drag-ghost::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(229, 106, 74, .10), transparent 42%);
+  pointer-events: none;
+}
+body.is-dragging { cursor: grabbing; user-select: none; }
+body.is-dragging * { cursor: grabbing !important; }
+body.is-dragging .dragging { opacity: .28 !important; transform: none !important; }
