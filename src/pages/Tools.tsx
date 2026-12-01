@@ -3,6 +3,7 @@ import { apiFetch } from '../lib/api';
 import { showToast } from '../components/Toast';
 import { haptic, initDataHeader } from '../lib/telegram';
 import SecretLinkTool from './OTPage';
+import EmailTemplatesTool from './EmailTemplates';
 import SakugaButton, { type SakugaButtonHandle } from '../components/SakugaButton';
 
 interface ToolOption { label: string; value: string; }
@@ -15,6 +16,7 @@ const LOCAL_TOOLS: Tool[] = [
   { id: 'timestamp', name: 'Timestamp', icon: 'ts', description: 'Unix ↔ tanggal ↔ WIB, plus selisih relatif.', placeholder: `` },
   { id: 'jwt', name: 'JWT Decode', icon: 'JW', description: 'Baca header & payload token, cek masa berlaku.', placeholder: '' },
   { id: 'hash', name: 'Hash Text', icon: '#', description: 'SHA-1/256/384/512 langsung di device.', placeholder: '' },
+  { id: 'email-templates', name: 'Email Tpl', icon: '@', description: 'Template report & email BB — tinggal copy.', placeholder: '' },
 ];
 
 // ── on-device tools (no network round-trip) ─────────────────
@@ -344,6 +346,7 @@ export default function Tools() {
   const isTimestamp = activeTool === 'timestamp';
   const isJwt = activeTool === 'jwt';
   const isHash = activeTool === 'hash';
+  const isEmailTpl = activeTool === 'email-templates';
 
   const runRef = useRef<SakugaButtonHandle>(null);
 
@@ -363,15 +366,6 @@ export default function Tools() {
   const copyResult = async () => {
     try { await navigator.clipboard.writeText(result); showToast('Disalin ke clipboard', 'success'); }
     catch { showToast('Gagal menyalin', 'error'); }
-  };
-  const downloadResult = () => {
-    const blob = new Blob([result], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url; a.download = `hub-${activeTool}-${new Date().toISOString().slice(0,10)}.txt`;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    showToast('File diunduh', 'success');
   };
   const saveResult = async () => {
     if (savedId) {
@@ -455,6 +449,8 @@ export default function Tools() {
           <JwtTool onResult={setResult} />
         ) : isHash ? (
           <HashTool onResult={setResult} />
+        ) : isEmailTpl ? (
+          <EmailTemplatesTool />
         ) : (
           <>
             {tool?.options && (
@@ -483,7 +479,6 @@ export default function Tools() {
               <div className="result-actions">
                 <SakugaButton className="sk-mini" variant="secondary" ariaLabel={wrap ? 'Matikan wrap' : 'Aktifkan wrap'} onClick={() => setWrap(v => !v)}>{wrap ? 'Wrap' : 'Nowrap'}</SakugaButton>
                 <SakugaButton className="sk-mini" variant="secondary" ariaLabel="Simpan hasil ke catatan" onClick={saveResult}>{savedId ? 'Update' : 'Save'}</SakugaButton>
-                <SakugaButton className="sk-mini" variant="secondary" ariaLabel="Unduh hasil" onClick={downloadResult}>File</SakugaButton>
                 <SakugaButton className="sk-mini" ariaLabel="Salin hasil" onClick={copyResult}>Copy</SakugaButton>
               </div>
             </div>
