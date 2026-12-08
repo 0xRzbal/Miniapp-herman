@@ -1104,3 +1104,52 @@ html, body, #root, .app, .app-main, .app-content { overflow-x: clip; }
   .note-grid .note-card { height: 100%; display: flex; flex-direction: column; }
   .note-grid .note-card .note-meta { margin-top: auto; }
 }
+
+/* ═══ Hallmark/Taste pass: focus, motion safety, contrast ═══════════ */
+
+/* focus-visible ring on every interactive element, instant, 3:1+ */
+select:focus-visible,
+label:focus-visible,
+.sk-row:focus-visible,
+.sk-tile:focus-visible,
+.tile:focus-visible,
+.app-tile:focus-visible,
+.note-card:focus-visible,
+.ac-row:focus-visible,
+.ac-row-link:focus-visible,
+.hero-clock:focus-visible,
+[role="button"]:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--color-brand-300);
+  outline-offset: 2px;
+  border-radius: var(--m-radius);
+}
+
+/* sane default for anything we missed */
+:focus:not(:focus-visible) { outline: none; }
+
+/* reduce-motion: kill animation + transitions on every animated thing.
+   Hallmark gate 27 requires a fallback for every keyframe. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  .bento .tile { animation: none !important; }
+  .tile-hero::after { display: none !important; }
+  .live-dot { animation: none !important; }
+  body::before { display: none; }
+}
+
+/* contrast: body text 4.5:1 against the paper */
+.tile-hero p { color: var(--color-text-muted); letter-spacing: 0.08em; }
+.hero-clock span { color: var(--color-text-muted); }
+.note-date-val { color: var(--color-text-muted); }
+
+/* one elevation language: raise depth with rectangular offset, not blur glow */
+.card, .tile, .note-card { box-shadow: var(--m-sh); }
+.tile:hover, .card:hover { border-color: var(--m-accent); box-shadow: var(--m-sh-acc); }
