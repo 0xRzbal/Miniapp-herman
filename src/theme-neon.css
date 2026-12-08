@@ -38,7 +38,7 @@
   --m-sh: 4px 5px 0 var(--m-shadow);
   --m-sh-sm: 2px 3px 0 var(--m-shadow);
   --m-sh-acc: 4px 5px 0 var(--m-shadow-acc);
-  --m-glow: 0 0 14px rgba(229, 106, 74, 0.28);
+  --m-glow: none;
   --m-display: 'JetBrains Mono', 'Cascadia Mono', 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
 
   /* brand tokens (dipakai index.css + komponen) */
@@ -50,9 +50,9 @@
   --color-accent-text: var(--color-brand-300);
   --color-primary-hover: var(--color-brand-600);
   --accent: var(--color-brand-500);
-  --accent-glow: rgba(229, 106, 74, 0.18);
+  --accent-glow: rgba(229, 106, 74, 0);
   --accent-gradient: linear-gradient(135deg, #e56a4a, #f59e6b);
-  --shadow-focus: 0 0 0 3px rgba(229, 106, 74, 0.28);
+  --shadow-focus: 0 0 0 2px rgba(229, 106, 74, 0.35);
   --ios-purple: #f59e6b;
   --ios-yellow: #fbbf24;
   --ios-green: var(--m-accent);
@@ -67,19 +67,7 @@
 }
 
 /* ── CRT scanlines overlay ────────────────────────────────── */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: 2147483000;
-  pointer-events: none;
-  background: repeating-linear-gradient(
-    0deg,
-    rgba(0, 0, 0, 0.28) 0 1px,
-    transparent 1px 4px
-  );
-  opacity: 0.5;
-}
+body::before { content: none; }
 
 /* ── Panel: satu bentuk untuk semua kartu ─────────────────── */
 .card,
@@ -131,10 +119,7 @@ body::before {
 .tile-hero {
   border-color: var(--m-line-strong);
   box-shadow: var(--m-sh-acc);
-  background:
-    linear-gradient(rgba(229, 106, 74, 0.13) 1px, transparent 1px) 0 0 / 100% 22px,
-    linear-gradient(90deg, rgba(229, 106, 74, 0.13) 1px, transparent 1px) 0 0 / 22px 100%,
-    linear-gradient(160deg, #2a2422 0%, var(--m-paper) 62%);
+  background: linear-gradient(160deg, #2a2422 0%, var(--m-paper) 62%);
 }
 
 /* ── Tipografi display: mono uppercase ────────────────────── */
@@ -152,7 +137,6 @@ body::before {
   font-size: 23px;
   margin-bottom: 2px;
   color: var(--m-ink);
-  text-shadow: var(--m-glow);
 }
 
 /* kursor terminal berkedip di hero */
@@ -424,7 +408,7 @@ body::before {
   box-shadow: 0 0 10px rgba(229, 106, 74, 0.32);
 }
 
-.note-pin-mark { background: var(--m-accent); box-shadow: 0 0 8px rgba(238, 141, 106, 0.6); }
+.note-pin-mark { background: var(--m-accent); box-shadow: none; }
 
 .hl,
 mark.hl {
